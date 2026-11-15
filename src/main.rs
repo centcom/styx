@@ -29,6 +29,8 @@ enum Cmd {
         #[arg(long)]
         dry_run: bool,
     },
+    /// rehash every blob and report corrupted ones
+    Verify,
 }
 
 #[tokio::main]
@@ -63,6 +65,13 @@ async fn main() -> anyhow::Result<()> {
                         r.bytes as f64 / 1048576.0,
                         r.stray_files
                     );
+                    Ok(())
+                }
+                Cmd::Verify => {
+                    let bad = styx::verify::run(&app).await?;
+                    if bad > 0 {
+                        anyhow::bail!("{bad} corrupted blobs");
+                    }
                     Ok(())
                 }
                 Cmd::Serve => unreachable!(),
