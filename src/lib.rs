@@ -1,5 +1,6 @@
 #![allow(clippy::type_complexity)]
 
+pub mod background;
 pub mod blob;
 pub mod config;
 pub mod db;
