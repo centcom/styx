@@ -1,0 +1,62 @@
+bind = "0.0.0.0:8080"
+base_url = "https://cdn.example.com/"
+# path_base = "/cdn"
+
+[storage]
+database = "data/styx.db"
+blobs = "data/blobs"
+builds = "data/builds"
+packs = "data/packs"
+
+[cdn]
+default_fork = "wizards"
+blob_cache_mb = 512
+version_cache_mb = 64
+# ingest_threads = 0          # 0 = all cores
+# stream_compress_level = 5
+# auto_stream_compress_ratio = 0.5
+# log_requests = false
+# fast_ingest = true          # compress new blobs at fast_ingest_level, recompress in background
+# fast_ingest_level = 3
+# stream_packs = true         # precompressed full-download frames for the latest versions
+# stream_pack_level = 19
+# stream_pack_versions = 2
+# background_threads = 0      # 0 = half the cores
+
+[publish]
+in_progress_timeout_minutes = 60
+max_file_size_mb = 2048
+
+[logging]
+level = "info"
+
+[logging.overrides]
+styx = "debug"
+
+[logging.console]
+enabled = true
+ansi = true
+format = "full"               # full | compact | pretty | json
+
+# [logging.loki]
+# endpoint = "http://loki:3100"
+# labels = { service = "styx" }
+
+[metrics]
+enabled = true
+# bind = "127.0.0.1:9100"     # separate listener, otherwise /metrics on the main port
+# token = "change-me"
+
+[forks.wizards]
+update_token = "change-me"
+display_name = "Wizard's Den"
+prune_builds_days = 90
+prune_keep_latest = 1
+# prune_content = false       # also gc old client content (C# never does)
+# private = true
+# private_users = { user = "password" }
+
+# [[forks.wizards.notify_watchdogs]]
+# watchdog_url = "http://watchdog:5000/"
+# instance = "main"
+# api_token = "change-me"
