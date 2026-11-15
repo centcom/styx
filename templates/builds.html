@@ -1,0 +1,92 @@
+{%- macro build(b) -%}
+<div class="build">
+    <dl class="build-info">
+        <dt>Version:</dt>
+        <dd><span class="versionNumber">{{ b.name }}</span></dd>
+        <dt>Date:</dt>
+        <dd><time datetime="{{ b.time_iso }}">{{ b.time_human }} UTC</time></dd>
+        {%- if let Some(ev) = b.engine_version %}
+        <dt>Engine Version:</dt>
+        <dd><span class="versionNumber">{{ ev }}</span></dd>
+        {%- endif %}
+    </dl>
+    <h3>Download</h3>
+    <ul class="build-download-list">
+        {%- for s in b.servers %}
+        <li>
+            <a href="{{ s.url }}">{{ s.platform }}</a>
+            {%- if let Some(size) = s.size %} ({{ size }}){% endif %}
+        </li>
+        {%- endfor %}
+    </ul>
+</div>
+{%- endmacro -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ display_name }} builds - Robust.Cdn</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --build-border: grey;
+            --build-bg-one: #EEE;
+            --build-bg-two: #D0D0D0;
+        }
+        p { margin-top: 0; }
+        .build {
+            border: 1px solid var(--build-border);
+            padding: 4px;
+            margin-top: -1px;
+            background-color: var(--build-bg-one);
+        }
+        .build:nth-child(even) { background-color: var(--build-bg-two); }
+        .build h3 { margin: 0; }
+        .versionNumber { font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; }
+        footer { margin-top: 50px; font-size: 0.75rem; }
+        dl.build-info { margin: 0; display: grid; grid-template-columns: max-content auto; }
+        dl.build-info > dt { grid-column-start: 1; }
+        dl.build-info > dd { grid-column-start: 2; }
+        ul.build-download-list { margin: 0 0 0.5rem; }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #25252A;
+                color: white;
+                --build-border: #3F3F3F;
+                --build-bg-one: #212125;
+                --build-bg-two: #1A1A1D;
+            }
+            a { color: rgb(88, 166, 255); }
+        }
+    </style>
+</head>
+<body>
+<div>
+    <main>
+        <h1>{{ display_name }} builds</h1>
+        {%- if let Some(link) = link %}
+        <p>Here you can find the latest server builds available for <a href="{{ link }}">{{ link_text }}</a>.</p>
+        {%- else %}
+        <p>Here you can find the latest server builds available for {{ display_name }}.</p>
+        {%- endif %}
+        <p>
+            If you somehow ended up here without reading the <a href="https://docs.spacestation14.com/en/general-development/setup/server-hosting-tutorial.html">Server Hosting Tutorial</a>, go read that first. It tells you how to actually host a server.
+        </p>
+        {%- if let Some(latest) = latest %}
+        <h2>Latest build</h2>
+        {% call build(latest) %}
+        <h2>Old builds</h2>
+        {%- for b in old %}
+        {% call build(b) %}
+        {%- endfor %}
+        {%- else %}
+        <p>Congratulations. There are no server builds yet.<br/>Seriously, none at all. Go push some commits.</p>
+        {%- endif %}
+    </main>
+    <footer>
+        <nav><a href="{{ manifest_url }}">JSON</a></nav>
+    </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,300 @@
+use axum::{
+    body::{Body, Bytes},
+    extract::{Path, State},
+    http::{HeaderMap, StatusCode},
+    response::{IntoResponse, Response},
+};
+use futures::StreamExt;
+use serde::Deserialize;
+use tokio::io::AsyncWriteExt;
+
+use super::{
+    auth,
+    error::{ApiResult, AppError},
+};
+use crate::{
+    names::is_valid_name,
+    publish::{self, Kind, VersionMeta},
+    state::AppState,
+};
+
+fn parse<T: for<'de> Deserialize<'de>>(body: &[u8]) -> ApiResult<T> {
+    serde_json::from_slice(body).map_err(|e| AppError::bad_request(e.to_string()))
+}
+
+fn require_base_url(app: &AppState) -> ApiResult<()> {
+    match &app.cfg.base_url {
+        Some(u) if u.ends_with('/') => Ok(()),
+        _ => Err(AppError::status(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "base_url is not set",
+        )),
+    }
+}
+
+async fn check_new_version(app: &AppState, fork: &str, version: &str) -> ApiResult<()> {
+    if !is_valid_name(version) {
+        return Err(AppError::bad_request("Invalid version name"));
+    }
+    if publish::version_exists(app, fork, version).await? {
+        return Err(AppError::conflict("Version already exists"));
+    }
+    Ok(())
+}
+
+fn no_content() -> Response {
+    StatusCode::NO_CONTENT.into_response()
+}
+
+#[derive(Deserialize)]
+struct OneShot {
+    #[serde(flatten)]
+    meta: VersionMeta,
+    #[serde(default, alias = "Archive")]
+    archive: String,
+}
+
+pub async fn one_shot(
+    State(app): State<AppState>,
+    Path(fork): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> ApiResult {
+    let fc = auth::bearer(&app.cfg, &fork, &headers)?.clone();
+    require_base_url(&app)?;
+    let req: OneShot = parse(&body)?;
+    if req.archive.trim().is_empty() {
+        return Err(AppError::bad_request("Archive is empty"));
+    }
+    check_new_version(&app, &fork, &req.meta.version).await?;
+    let version = req.meta.version.clone();
+    tracing::info!(fork, version, "starting one-shot publish");
+    metrics::counter!("styx_publish_total", "fork" => fork.clone(), "kind" => "oneshot")
+        .increment(1);
+
+    let tmp_dir = app.cfg.storage.builds.join(".tmp");
+    tokio::fs::create_dir_all(&tmp_dir).await?;
+    let tmp = tempfile::NamedTempFile::new_in(&tmp_dir)?;
+    let mut out = tokio::fs::File::from_std(tmp.reopen()?);
+    let resp = app
+        .http
+        .get(&req.archive)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())?;
+    let mut stream = resp.bytes_stream();
+    while let Some(chunk) = stream.next().await {
+        out.write_all(&chunk?).await?;
+    }
+    out.flush().await?;
+    drop(out);
+
+    let dir = app.version_dir(&fork, &version);
+    let (d, archive) = (dir.clone(), tmp.path().to_owned());
+    let pool = app.pool.clone();
+    let fc2 = fc.clone();
+    let files = tokio::task::spawn_blocking(move || {
+        pool.install(|| publish::extract_artifacts(&archive, &fc2, &d))
+    })
+    .await?;
+    drop(tmp);
+
+    let files = match files {
+        Ok(Some(f)) => f,
+        Ok(None) => return Err(AppError::bad_request("Client zip is missing!")),
+        Err(e) => {
+            publish::remove_dir(dir).await?;
+            return Err(e.into());
+        }
+    };
+    if let Err(e) = publish::finalize(&app, &fork, &req.meta, files, false).await {
+        publish::remove_dir(dir).await?;
+        return Err(e.into());
+    }
+    tracing::info!(fork, version, "publish succeeded");
+    Ok(no_content())
+}
+
+pub async fn start(
+    State(app): State<AppState>,
+    Path(fork): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> ApiResult {
+    auth::bearer(&app.cfg, &fork, &headers)?;
+    require_base_url(&app)?;
+    let meta: VersionMeta = parse(&body)?;
+    check_new_version(&app, &fork, &meta.version).await?;
+
+    tracing::info!(fork, version = meta.version, "starting multi publish");
+    let fork_id = crate::db::fork_id(&app.db, &fork).await?;
+    let existing: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM publish_in_progress WHERE fork_id = ? AND version = ?)",
+    )
+    .bind(fork_id)
+    .bind(&meta.version)
+    .fetch_one(&app.db)
+    .await?;
+    if existing {
+        tracing::warn!(
+            fork,
+            version = meta.version,
+            "restarting in-progress publish"
+        );
+        publish::abort(&app, &fork, &meta.version).await?;
+    }
+
+    sqlx::query(
+        "INSERT INTO publish_in_progress (fork_id, version, start_time, engine_version, source_url, \
+         source_commit_id, source_branch_name, engine_source_url, engine_source_commit_id, engine_source_branch_name) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(fork_id)
+    .bind(&meta.version)
+    .bind(crate::db::now_ms())
+    .bind(&meta.engine_version)
+    .bind(&meta.source_url)
+    .bind(&meta.source_commit_id)
+    .bind(&meta.source_branch_name)
+    .bind(&meta.engine_source_url)
+    .bind(&meta.engine_source_commit_id)
+    .bind(&meta.engine_source_branch_name)
+    .execute(&app.db)
+    .await?;
+    tokio::fs::create_dir_all(app.version_dir(&fork, &meta.version)).await?;
+    metrics::counter!("styx_publish_total", "fork" => fork, "kind" => "multi").increment(1);
+    Ok(no_content())
+}
+
+async fn in_progress_meta(app: &AppState, fork: &str, version: &str) -> ApiResult<VersionMeta> {
+    let row: Option<(String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>)> =
+        sqlx::query_as(
+            "SELECT p.version, p.engine_version, p.source_url, p.source_commit_id, p.source_branch_name, \
+             p.engine_source_url, p.engine_source_commit_id, p.engine_source_branch_name \
+             FROM publish_in_progress p JOIN fork f ON f.id = p.fork_id WHERE f.name = ? AND p.version = ?",
+        )
+        .bind(fork)
+        .bind(version)
+        .fetch_optional(&app.db)
+        .await?;
+    let r = row.ok_or_else(|| AppError::not_found("Unknown in-progress version"))?;
+    Ok(VersionMeta {
+        version: r.0,
+        engine_version: r.1.unwrap_or_default(),
+        source_url: r.2,
+        source_commit_id: r.3,
+        source_branch_name: r.4,
+        engine_source_url: r.5,
+        engine_source_commit_id: r.6,
+        engine_source_branch_name: r.7,
+    })
+}
+
+pub async fn file(
+    State(app): State<AppState>,
+    Path(fork): Path<String>,
+    headers: HeaderMap,
+    body: Body,
+) -> ApiResult {
+    auth::bearer(&app.cfg, &fork, &headers)?;
+    let header = |n: &str| {
+        headers
+            .get(n)
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_owned)
+            .ok_or_else(|| AppError::bad_request(format!("Missing {n} header")))
+    };
+    let file_name = header("robust-cdn-publish-file")?;
+    let version = header("robust-cdn-publish-version")?;
+    if !is_valid_name(&file_name) {
+        return Err(AppError::bad_request("Invalid artifact file name"));
+    }
+    in_progress_meta(&app, &fork, &version).await?;
+
+    let dir = app.version_dir(&fork, &version);
+    let path = dir.join(&file_name);
+    if tokio::fs::try_exists(&path).await? {
+        return Err(AppError::conflict("File already published"));
+    }
+    tracing::debug!(fork, version, file_name, "receiving publish file");
+
+    let part = dir.join(format!(".{file_name}.part"));
+    let res: anyhow::Result<()> = async {
+        let mut out =
+            tokio::io::BufWriter::with_capacity(1 << 20, tokio::fs::File::create(&part).await?);
+        let mut stream = body.into_data_stream();
+        while let Some(chunk) = stream.next().await {
+            out.write_all(&chunk?).await?;
+        }
+        out.flush().await?;
+        out.into_inner().sync_all().await?;
+        tokio::fs::rename(&part, &path).await?;
+        Ok(())
+    }
+    .await;
+    if let Err(e) = res {
+        let _ = tokio::fs::remove_file(&part).await;
+        if let Some(err) = e.downcast_ref::<axum::Error>()
+            && let Some(src) = std::error::Error::source(err)
+            && src.is::<http_body_util::LengthLimitError>()
+        {
+            return Err(AppError::status(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "File too large",
+            ));
+        }
+        return Err(e.into());
+    }
+    Ok(no_content())
+}
+
+#[derive(Deserialize)]
+struct Finish {
+    #[serde(alias = "Version")]
+    version: String,
+}
+
+pub async fn finish(
+    State(app): State<AppState>,
+    Path(fork): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> ApiResult {
+    let fc = auth::bearer(&app.cfg, &fork, &headers)?.clone();
+    let req: Finish = parse(&body)?;
+    let meta = in_progress_meta(&app, &fork, &req.version).await?;
+    tracing::info!(fork, version = meta.version, "finishing multi publish");
+
+    let dir = app.version_dir(&fork, &meta.version);
+    let mut files = Vec::new();
+    let mut rd = tokio::fs::read_dir(&dir).await?;
+    while let Some(e) = rd.next_entry().await? {
+        if !e.file_type().await?.is_file() {
+            continue;
+        }
+        let name = e.file_name().to_string_lossy().into_owned();
+        if let Some(kind) = publish::classify(&fc, &name) {
+            files.push((kind, e.path()));
+        }
+    }
+    if !files.iter().any(|(k, _)| *k == Kind::Client) {
+        publish::abort(&app, &fork, &meta.version).await?;
+        return Err(AppError::status(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Publish failed: no client zip was provided",
+        ));
+    }
+    publish::finalize(&app, &fork, &meta, files, true).await?;
+    tracing::info!(fork, version = meta.version, "publish succeeded");
+    Ok(no_content())
+}
+
+pub async fn control_update(
+    State(app): State<AppState>,
+    Path(fork): Path<String>,
+    headers: HeaderMap,
+) -> ApiResult {
+    auth::bearer(&app.cfg, &fork, &headers)?;
+    app.trigger_ingest(&fork);
+    Ok(StatusCode::ACCEPTED.into_response())
+}
