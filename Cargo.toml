@@ -63,3 +63,15 @@ sd-notify = "0.4"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 rustix = { version = "1", features = ["fs"] }
+
+[dev-dependencies]
+criterion = { version = "0.7", features = ["async_tokio"] }
+
+
+[[bench]]
+name = "download"
+harness = false
+
+[[bench]]
+name = "ingest"
+harness = false
