@@ -1,0 +1,6 @@
+/target
+*.zip
+blobs/
+*.sqlite*
+/data
+/styx.toml
