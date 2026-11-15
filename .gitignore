@@ -4,3 +4,4 @@ blobs/
 *.sqlite*
 /data
 /styx.toml
+__pycache__/
