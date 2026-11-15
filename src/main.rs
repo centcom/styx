@@ -22,6 +22,19 @@ struct Cli {
 enum Cmd {
     /// run the cdn (default)
     Serve,
+    /// import content.db / manifest.db from a C# Robust.Cdn install
+    Import {
+        #[arg(long)]
+        content_db: Option<PathBuf>,
+        #[arg(long)]
+        manifest_db: Option<PathBuf>,
+    },
+    /// convert Robust.Cdn appsettings.json into styx.toml
+    ConvertConfig {
+        input: PathBuf,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// ingest new versions for a fork right now
     Ingest { fork: Option<String> },
     /// delete unreferenced content and blobs (stop the server first)
@@ -37,6 +50,15 @@ enum Cmd {
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
+    if let Some(Cmd::ConvertConfig { input, output }) = &cli.cmd {
+        let toml = styx::convert::convert_file(input)?;
+        match output {
+            Some(p) => std::fs::write(p, toml)?,
+            None => print!("{toml}"),
+        }
+        return Ok(());
+    }
+
     let cfg = Config::load(&cli.config)?;
     match cli.cmd.unwrap_or(Cmd::Serve) {
         Cmd::Serve => styx::server::serve(cfg).await,
@@ -44,6 +66,10 @@ async fn main() -> anyhow::Result<()> {
             styx::logging::setup_cli();
             let app = App::new(cfg).await?;
             match cmd {
+                Cmd::Import {
+                    content_db,
+                    manifest_db,
+                } => styx::import::run(&app, content_db.as_deref(), manifest_db.as_deref()).await,
                 Cmd::Ingest { fork } => {
                     let forks: Vec<String> = match fork {
                         Some(f) => vec![f],
@@ -74,7 +100,7 @@ async fn main() -> anyhow::Result<()> {
                     }
                     Ok(())
                 }
-                Cmd::Serve => unreachable!(),
+                Cmd::Serve | Cmd::ConvertConfig { .. } => unreachable!(),
             }
         }
     }
