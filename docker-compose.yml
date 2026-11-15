@@ -1,0 +1,56 @@
+services:
+  styx:
+    build: .
+    image: styx:local
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./styx.toml:/etc/styx/styx.toml:ro
+      - styx-data:/data
+    environment:
+      STYX_LOGGING__LOKI__ENDPOINT: http://loki:3100
+      STYX_LOGGING__LOKI__LABELS__SERVICE: styx
+    stop_grace_period: 30s
+    depends_on:
+      - loki
+
+  loki:
+    image: grafana/loki:3.5.0
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki-data:/loki
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - styx
+
+  grafana:
+    image: grafana/grafana:12.0.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - loki
+      - prometheus
+
+volumes:
+  styx-data:
+  loki-data:
+  prometheus-data:
+  grafana-data:

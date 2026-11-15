@@ -1,0 +1,10 @@
+target/
+data/
+blobs/
+docs/
+*.zip
+*.sqlite*
+*.db*
+.git/
+grafana/
+prometheus/

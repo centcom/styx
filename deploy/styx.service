@@ -1,0 +1,24 @@
+[Unit]
+Description=styx (Robust.Cdn replacement)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=styx
+Group=styx
+WorkingDirectory=/var/lib/styx
+Environment=STYX_CONFIG=/etc/styx/styx.toml
+ExecStart=/usr/local/bin/styx serve
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=30
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/styx
+
+[Install]
+WantedBy=multi-user.target
