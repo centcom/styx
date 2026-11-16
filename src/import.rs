@@ -11,16 +11,66 @@ use sqlx::{
 
 use crate::{blob::Hash, state::AppState};
 
-async fn open_ro(path: &Path) -> anyhow::Result<SqlitePool> {
+async fn try_open(path: &Path, immutable: bool) -> Result<SqlitePool, sqlx::Error> {
     let opts = SqliteConnectOptions::new()
         .filename(path)
         .read_only(true)
+        .immutable(immutable)
         .create_if_missing(false);
-    SqlitePoolOptions::new()
+    let pool = SqlitePoolOptions::new()
         .max_connections(2)
         .connect_with(opts)
-        .await
-        .with_context(|| format!("open {}", path.display()))
+        .await?;
+    sqlx::query("SELECT COUNT(*) FROM sqlite_master")
+        .execute(&pool)
+        .await?;
+    Ok(pool)
+}
+
+fn wal_of(path: &Path) -> std::path::PathBuf {
+    let mut p = path.as_os_str().to_owned();
+    p.push("-wal");
+    p.into()
+}
+
+async fn open_source(
+    path: &Path,
+    scratch: &Path,
+) -> anyhow::Result<(SqlitePool, Option<tempfile::TempDir>)> {
+    if !path.is_file() {
+        anyhow::bail!("{} does not exist", path.display());
+    }
+    let err = match try_open(path, false).await {
+        Ok(p) => return Ok((p, None)),
+        Err(e) => e,
+    };
+    tracing::warn!(db = %path.display(), error = %err, "can't open source db in place");
+
+    let wal = wal_of(path);
+    if std::fs::metadata(&wal).is_ok_and(|m| m.len() > 0) {
+        let tmp = tempfile::tempdir_in(scratch)
+            .with_context(|| format!("create temp dir in {}", scratch.display()))?;
+        let copy = tmp.path().join(path.file_name().unwrap());
+        tracing::warn!(
+            db = %path.display(),
+            to = %copy.display(),
+            "source has an unmerged -wal and its directory isn't writable, copying it"
+        );
+        tokio::fs::copy(path, &copy).await?;
+        tokio::fs::copy(&wal, wal_of(&copy)).await?;
+        let pool = try_open(&copy, false)
+            .await
+            .with_context(|| format!("open copy of {}", path.display()))?;
+        return Ok((pool, Some(tmp)));
+    }
+
+    let pool = try_open(path, true).await.with_context(|| {
+        format!(
+            "open source db {} (original error: {err}). make sure the file is readable",
+            path.display()
+        )
+    })?;
+    Ok((pool, None))
 }
 
 pub fn parse_dotnet_time(s: &str) -> Option<i64> {
@@ -58,11 +108,25 @@ pub async fn run(
     if content.is_none() && manifest.is_none() {
         anyhow::bail!("pass --content-db and/or --manifest-db");
     }
+    let scratch = app
+        .cfg
+        .storage
+        .database
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."))
+        .to_owned();
     if let Some(p) = content {
-        import_content(app, &open_ro(p).await?).await?;
+        let (src, _tmp) = open_source(p, &scratch).await?;
+        import_content(app, &src)
+            .await
+            .with_context(|| format!("importing {}", p.display()))?;
     }
     if let Some(p) = manifest {
-        import_manifest(app, &open_ro(p).await?).await?;
+        let (src, _tmp) = open_source(p, &scratch).await?;
+        import_manifest(app, &src)
+            .await
+            .with_context(|| format!("importing {}", p.display()))?;
     }
     Ok(())
 }
