@@ -54,7 +54,10 @@ pub async fn file(
         return Err(AppError::not_found(""));
     }
     let path = app.version_dir(&fork, &version).join(&file);
-    let mut resp = ServeFile::new(path).oneshot(req).await?.map(Body::new);
+    let mut resp = ServeFile::new(&path).oneshot(req).await?.map(Body::new);
+    if resp.status() == StatusCode::NOT_FOUND {
+        tracing::warn!(path = %path.display(), "build file is missing on disk");
+    }
     if resp.status().is_success() {
         resp.headers_mut().insert(
             header::CONTENT_TYPE,

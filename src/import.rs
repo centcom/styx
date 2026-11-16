@@ -334,6 +334,30 @@ async fn import_manifest(app: &AppState, src: &SqlitePool) -> anyhow::Result<()>
         server_builds = n,
         "manifest imported"
     );
+    check_build_files(app).await
+}
+
+async fn check_build_files(app: &AppState) -> anyhow::Result<()> {
+    let rows: Vec<(String, String, String)> = sqlx::query_as(
+        "SELECT f.name, fv.name, fv.client_file_name FROM fork_version fv JOIN fork f ON f.id = fv.fork_id \
+         UNION ALL SELECT f.name, fv.name, sb.file_name FROM fork_version_server_build sb \
+         JOIN fork_version fv ON fv.id = sb.fork_version_id JOIN fork f ON f.id = fv.fork_id",
+    )
+    .fetch_all(&app.db)
+    .await?;
+    let missing = rows
+        .iter()
+        .map(|(fork, version, file)| app.version_dir(fork, version).join(file))
+        .filter(|p| !p.is_file())
+        .inspect(|p| tracing::warn!(path = %p.display(), "build file is missing on disk"))
+        .count();
+    if missing > 0 {
+        tracing::warn!(
+            missing,
+            builds = %app.cfg.storage.builds.display(),
+            "some build files are missing, copy the c# FileDiskPath contents into storage.builds"
+        );
+    }
     Ok(())
 }
 
