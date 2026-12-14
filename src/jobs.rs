@@ -1,6 +1,6 @@
 use std::{
     collections::HashSet,
-    sync::{Arc, atomic::AtomicBool},
+    sync::Arc,
     time::{Duration, Instant, SystemTime},
 };
 
@@ -129,26 +129,19 @@ pub async fn ingest_fork(app: &AppState, fork: &str) -> anyhow::Result<usize> {
         let started = Instant::now();
         let path = app.version_dir(fork, &version).join(&client_zip);
         let prehashed = app.prehash.take(&path);
-        let (blobs, pool, opts, k) = (
+        let (blobs, pool, opts, k, cancel) = (
             app.blobs.clone(),
             app.pool.clone(),
             app.ingest_options(),
             known.clone(),
+            app.shutdown.clone(),
         );
-        let cancel = Arc::new(AtomicBool::new(false));
-        let c2 = cancel.clone();
-        let token = app.shutdown.clone();
-        let watcher = tokio::spawn(async move {
-            token.cancelled().await;
-            c2.store(true, std::sync::atomic::Ordering::Relaxed);
-        });
         let res = tokio::task::spawn_blocking(move || {
             pool.install(|| {
                 ingest::ingest_zip(&blobs, &path, opts, &k, prehashed.as_deref(), &cancel)
             })
         })
         .await;
-        watcher.abort();
 
         let ing: Ingested = match res? {
             Ok(i) => i,

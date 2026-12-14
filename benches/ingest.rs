@@ -1,10 +1,11 @@
-use std::{collections::HashMap, io::Write, path::PathBuf, sync::atomic::AtomicBool};
+use std::{collections::HashMap, io::Write, path::PathBuf};
 
 use criterion::{BatchSize, Criterion, Throughput, criterion_group, criterion_main};
 use styx::{
     blob::BlobStore,
     ingest::{self, IngestOptions},
 };
+use tokio_util::sync::CancellationToken;
 
 // STYX_BENCH_ZIP=SS14.Client.zip cargo bench --bench ingest
 fn zip_path(dir: &std::path::Path) -> PathBuf {
@@ -60,7 +61,7 @@ fn bench(c: &mut Criterion) {
                     opts,
                     &HashMap::new(),
                     None,
-                    &AtomicBool::new(false),
+                    &CancellationToken::new(),
                 )
                 .unwrap()
             },
@@ -75,14 +76,15 @@ fn bench(c: &mut Criterion) {
         opts,
         &HashMap::new(),
         None,
-        &AtomicBool::new(false),
+        &CancellationToken::new(),
     )
     .unwrap();
     let known: HashMap<_, _> = first.entries.iter().map(|e| (e.hash, 0)).collect();
     let pre = ingest::hash_zip(&path).unwrap();
     g.bench_function("unchanged_rehash", |b| {
         b.iter(|| {
-            ingest::ingest_zip(&store, &path, opts, &known, None, &AtomicBool::new(false)).unwrap()
+            ingest::ingest_zip(&store, &path, opts, &known, None, &CancellationToken::new())
+                .unwrap()
         })
     });
     g.bench_function("unchanged_prehashed", |b| {
@@ -93,7 +95,7 @@ fn bench(c: &mut Criterion) {
                 opts,
                 &known,
                 Some(&pre),
-                &AtomicBool::new(false),
+                &CancellationToken::new(),
             )
             .unwrap()
         })

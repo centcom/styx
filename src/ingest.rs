@@ -4,16 +4,14 @@ use std::{
     io::{self, Read, Seek, SeekFrom},
     os::unix::fs::FileExt,
     path::{Path, PathBuf},
-    sync::{
-        Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::{Arc, Mutex},
     time::SystemTime,
 };
 
 use anyhow::Context;
 use rayon::prelude::*;
 use sqlx::{QueryBuilder, Sqlite, SqlitePool};
+use tokio_util::sync::CancellationToken;
 use zip::ZipArchive;
 
 use crate::{
@@ -230,7 +228,7 @@ pub fn ingest_zip(
     opts: IngestOptions,
     known: &Known,
     prehashed: Option<&HashedZip>,
-    cancel: &AtomicBool,
+    cancel: &CancellationToken,
 ) -> anyhow::Result<Ingested> {
     let mut zip = open_zip(path)?;
     let jobs: Vec<(ZipEntry, Option<Hash>)> = match prehashed {
@@ -252,7 +250,7 @@ pub fn ingest_zip(
         .map_init(
             || (zip.clone(), Vec::new(), None),
             |(zip, buf, comp), (entry, pre)| {
-                if cancel.load(Ordering::Relaxed) {
+                if cancel.is_cancelled() {
                     anyhow::bail!("cancelled");
                 }
                 if let Some(h) = pre
