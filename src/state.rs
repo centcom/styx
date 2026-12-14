@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, RwLock},
 };
 
@@ -38,6 +38,18 @@ pub struct App {
     pub retired:
         std::sync::Mutex<Vec<(crate::blob::Hash, crate::blob::Variant, std::time::Instant)>>,
     pub shutdown: CancellationToken,
+    publishing: std::sync::Mutex<HashSet<(String, String)>>,
+}
+
+pub struct PublishGuard {
+    app: AppState,
+    key: (String, String),
+}
+
+impl Drop for PublishGuard {
+    fn drop(&mut self) {
+        self.app.publishing.lock().unwrap().remove(&self.key);
+    }
 }
 
 impl App {
@@ -88,6 +100,7 @@ impl App {
             bg_trigger: Notify::new(),
             retired: Default::default(),
             shutdown: CancellationToken::new(),
+            publishing: Default::default(),
         }))
     }
 
@@ -126,5 +139,27 @@ impl App {
 
     pub fn fork_manifest(&self, fork: &str) -> Option<Arc<ForkManifest>> {
         self.manifests.read().unwrap().get(fork).cloned()
+    }
+
+    pub fn lock_publish(self: &Arc<Self>, fork: &str, version: &str) -> Option<PublishGuard> {
+        let key = (fork.to_owned(), version.to_owned());
+        self.publishing
+            .lock()
+            .unwrap()
+            .insert(key.clone())
+            .then(|| PublishGuard {
+                app: self.clone(),
+                key,
+            })
+    }
+
+    pub fn publishing(&self, fork: &str) -> Vec<String> {
+        self.publishing
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(f, _)| f == fork)
+            .map(|(_, v)| v.clone())
+            .collect()
     }
 }

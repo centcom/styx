@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Styx\n"
-"POT-Creation-Date: 2026-12-14T16:30:00+05:00\n"
+"POT-Creation-Date: 2026-12-14T16:25:58+05:00\n"
 "PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
 "Last-Translator: JerryImMouse\n"
 "Language-Team: none\n"
@@ -1872,11 +1872,13 @@ msgstr "Принимает найденные на диске версии. Ср
 
 #: src/reference/http-api.md:38
 msgid ""
-"Successful publish requests answer `204`. A version that already exists is a "
-"`409`, a missing or wrong token a `401`."
+"Successful publish requests answer `204`. A version that already exists, or "
+"that another request is publishing right now, is a `409`; a missing or wrong "
+"token a `401`."
 msgstr ""
-"Успешные запросы публикации отвечают `204`. На уже существующую версию "
-"придёт `409`, на отсутствующий или неверный токен `401`."
+"Успешные запросы публикации отвечают `204`. На уже существующую версию или "
+"на ту, которую прямо сейчас публикует другой запрос, придёт `409`, на "
+"отсутствующий или неверный токен `401`."
 
 #: src/reference/http-api.md:40
 msgid "Service"

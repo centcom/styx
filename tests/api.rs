@@ -570,20 +570,8 @@ async fn one_shot_publish() {
         ("junk.txt", b"ignored"),
     ]);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let addr = listener.local_addr().unwrap();
-    let srv = axum::Router::new().route(
-        "/artifact.zip",
-        axum::routing::get(move || {
-            let a = archive.clone();
-            async move { a }
-        }),
-    );
-    tokio::spawn(async move { axum::serve(listener, srv).await.unwrap() });
-
-    let body = format!(
-        r#"{{"version":"5.0.0","engineVersion":"1","archive":"http://{addr}/artifact.zip"}}"#
-    );
+    let url = serve_archive(archive).await;
+    let body = format!(r#"{{"version":"5.0.0","engineVersion":"1","archive":"{url}"}}"#);
     let r = e.post_auth("/fork/public/publish", body.clone()).await;
     assert_eq!(r.status, StatusCode::NO_CONTENT, "{}", r.text());
     assert_eq!(
@@ -889,4 +877,126 @@ async fn fast_ingest_then_recompress_is_safe_for_inflight() {
         .await;
     check(&owned, &[0, 1, 2], decode_download(&r, 3).1);
     assert_eq!(styx::verify::run(&e.app).await.unwrap(), 0);
+}
+
+async fn serve_archive(archive: Vec<u8>) -> String {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let srv = axum::Router::new().route(
+        "/artifact.zip",
+        axum::routing::get(move || {
+            let a = archive.clone();
+            async move { a }
+        }),
+    );
+    tokio::spawn(async move { axum::serve(listener, srv).await.unwrap() });
+    format!("http://{addr}/artifact.zip")
+}
+
+async fn builds(e: &Env) -> serde_json::Value {
+    let v: serde_json::Value =
+        serde_json::from_slice(&e.get("/fork/public/manifest").await.body).unwrap();
+    v["builds"].clone()
+}
+
+async fn prune_version(e: &Env, version: &str) {
+    sqlx::query("UPDATE fork_version SET published_time = 0 WHERE name = ?")
+        .bind(version)
+        .execute(&e.app.db)
+        .await
+        .unwrap();
+    assert_eq!(styx::jobs::prune_fork(&e.app, "public").await.unwrap(), 1);
+}
+
+#[tokio::test]
+async fn republishing_a_pruned_version_shows_up() {
+    let e = env_with(|c| c.forks.get_mut("public").unwrap().prune_builds_days = 1).await;
+    e.publish("public", "1.0.0", &[("a.txt", b"one")]).await;
+    e.publish("public", "2.0.0", &[("a.txt", b"two")]).await;
+    prune_version(&e, "1.0.0").await;
+    assert!(builds(&e).await["1.0.0"].is_null());
+
+    e.publish("public", "1.0.0", &[("a.txt", b"one")]).await;
+    assert!(builds(&e).await["1.0.0"].is_object());
+}
+
+#[tokio::test]
+async fn republishing_with_other_content_serves_the_new_content() {
+    let e = env_with(|c| c.forks.get_mut("public").unwrap().prune_builds_days = 1).await;
+    e.publish("public", "1.0.0", &[("a.txt", b"old")]).await;
+    e.publish("public", "2.0.0", &[("a.txt", b"two")]).await;
+    prune_version(&e, "1.0.0").await;
+
+    e.publish("public", "1.0.0", &[("a.txt", b"new")]).await;
+    assert!(builds(&e).await["1.0.0"].is_object());
+    let r = e
+        .download("/fork/public/version/1.0.0/download", &[0], false)
+        .await;
+    assert_eq!(decode_download(&r, 1).1, vec![b"new".to_vec()]);
+}
+
+#[tokio::test]
+async fn one_shot_retry_after_leftovers_were_ingested_shows_up() {
+    let e = env().await;
+    let client = make_zip(&[("a.txt", b"aaa")]);
+    let dir = e.app.version_dir("public", "3.0.0");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("SS14.Client.zip"), &client).unwrap();
+    assert_eq!(styx::jobs::ingest_fork(&e.app, "public").await.unwrap(), 1);
+
+    let url = serve_archive(make_zip(&[("SS14.Client.zip", &client)])).await;
+    let r = e
+        .post_auth(
+            "/fork/public/publish",
+            format!(r#"{{"version":"3.0.0","engineVersion":"1","archive":"{url}"}}"#),
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT, "{}", r.text());
+    styx::jobs::ingest_fork(&e.app, "public").await.unwrap();
+    assert!(builds(&e).await["3.0.0"].is_object());
+}
+
+#[tokio::test]
+async fn a_version_being_published_is_left_alone() {
+    let e = env().await;
+    let r = e
+        .post_auth(
+            "/fork/public/publish/start",
+            r#"{"version":"4.0.0","engineVersion":"1"}"#,
+        )
+        .await;
+    assert_eq!(r.status, StatusCode::NO_CONTENT);
+    let guard = e.app.lock_publish("public", "4.0.0").unwrap();
+
+    for (uri, body) in [
+        (
+            "/fork/public/publish/start",
+            r#"{"version":"4.0.0","engineVersion":"1"}"#,
+        ),
+        ("/fork/public/publish/finish", r#"{"version":"4.0.0"}"#),
+        (
+            "/fork/public/publish",
+            r#"{"version":"4.0.0","engineVersion":"1","archive":"http://127.0.0.1:1/x.zip"}"#,
+        ),
+    ] {
+        assert_eq!(
+            e.post_auth(uri, body).await.status,
+            StatusCode::CONFLICT,
+            "{uri}"
+        );
+    }
+
+    sqlx::query("UPDATE publish_in_progress SET start_time = 0")
+        .execute(&e.app.db)
+        .await
+        .unwrap();
+    styx::jobs::delete_timed_out_publishes(&e.app)
+        .await
+        .unwrap();
+    assert!(e.app.version_dir("public", "4.0.0").exists());
+    drop(guard);
+    styx::jobs::delete_timed_out_publishes(&e.app)
+        .await
+        .unwrap();
+    assert!(!e.app.version_dir("public", "4.0.0").exists());
 }

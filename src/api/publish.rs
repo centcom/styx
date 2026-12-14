@@ -13,9 +13,10 @@ use super::{
     error::{ApiResult, AppError},
 };
 use crate::{
+    config::ForkConfig,
     names::is_valid_name,
     publish::{self, Kind, VersionMeta},
-    state::AppState,
+    state::{AppState, PublishGuard},
 };
 
 fn parse<T: for<'de> Deserialize<'de>>(body: &[u8]) -> ApiResult<T> {
@@ -46,6 +47,20 @@ fn no_content() -> Response {
     StatusCode::NO_CONTENT.into_response()
 }
 
+fn lock(app: &AppState, fork: &str, version: &str) -> ApiResult<PublishGuard> {
+    app.lock_publish(fork, version)
+        .ok_or_else(|| AppError::conflict("Version is already being published"))
+}
+
+fn published(app: &AppState, fork: &str, ready: bool) {
+    if ready {
+        let (app, fork) = (app.clone(), fork.to_owned());
+        tokio::spawn(async move { crate::jobs::notify_watchdogs(&app, &fork).await });
+    } else {
+        app.trigger_ingest(fork);
+    }
+}
+
 #[derive(Deserialize)]
 struct OneShot {
     #[serde(flatten)]
@@ -66,7 +81,19 @@ pub async fn one_shot(
     if req.archive.trim().is_empty() {
         return Err(AppError::bad_request("Archive is empty"));
     }
+    let guard = lock(&app, &fork, &req.meta.version)?;
     check_new_version(&app, &fork, &req.meta.version).await?;
+    // a dropped request must not stop halfway and leave files behind
+    tokio::spawn(one_shot_publish(app, fork, fc, req, guard)).await?
+}
+
+async fn one_shot_publish(
+    app: AppState,
+    fork: String,
+    fc: ForkConfig,
+    req: OneShot,
+    guard: PublishGuard,
+) -> ApiResult {
     let version = req.meta.version.clone();
     tracing::info!(fork, version, "starting one-shot publish");
     metrics::counter!("styx_publish_total", "fork" => fork.clone(), "kind" => "oneshot")
@@ -92,9 +119,8 @@ pub async fn one_shot(
     let dir = app.version_dir(&fork, &version);
     let (d, archive) = (dir.clone(), tmp.path().to_owned());
     let pool = app.pool.clone();
-    let fc2 = fc.clone();
     let files = tokio::task::spawn_blocking(move || {
-        pool.install(|| publish::extract_artifacts(&archive, &fc2, &d))
+        pool.install(|| publish::extract_artifacts(&archive, &fc, &d))
     })
     .await?;
     drop(tmp);
@@ -107,10 +133,15 @@ pub async fn one_shot(
             return Err(e.into());
         }
     };
-    if let Err(e) = publish::finalize(&app, &fork, &req.meta, files, false).await {
-        publish::remove_dir(dir).await?;
-        return Err(e.into());
-    }
+    let ready = match publish::finalize(&app, &fork, &req.meta, files, false).await {
+        Ok(r) => r,
+        Err(e) => {
+            publish::remove_dir(dir).await?;
+            return Err(e.into());
+        }
+    };
+    drop(guard);
+    published(&app, &fork, ready);
     tracing::info!(fork, version, "publish succeeded");
     Ok(no_content())
 }
@@ -124,6 +155,7 @@ pub async fn start(
     auth::bearer(&app.cfg, &fork, &headers)?;
     require_base_url(&app)?;
     let meta: VersionMeta = parse(&body)?;
+    let _guard = lock(&app, &fork, &meta.version)?;
     check_new_version(&app, &fork, &meta.version).await?;
 
     tracing::info!(fork, version = meta.version, "starting multi publish");
@@ -262,9 +294,19 @@ pub async fn finish(
 ) -> ApiResult {
     let fc = auth::bearer(&app.cfg, &fork, &headers)?.clone();
     let req: Finish = parse(&body)?;
+    let guard = lock(&app, &fork, &req.version)?;
     let meta = in_progress_meta(&app, &fork, &req.version).await?;
-    tracing::info!(fork, version = meta.version, "finishing multi publish");
+    tokio::spawn(finish_publish(app, fork, fc, meta, guard)).await?
+}
 
+async fn finish_publish(
+    app: AppState,
+    fork: String,
+    fc: ForkConfig,
+    meta: VersionMeta,
+    guard: PublishGuard,
+) -> ApiResult {
+    tracing::info!(fork, version = meta.version, "finishing multi publish");
     let dir = app.version_dir(&fork, &meta.version);
     let mut files = Vec::new();
     let mut rd = tokio::fs::read_dir(&dir).await?;
@@ -284,7 +326,9 @@ pub async fn finish(
             "Publish failed: no client zip was provided",
         ));
     }
-    publish::finalize(&app, &fork, &meta, files, true).await?;
+    let ready = publish::finalize(&app, &fork, &meta, files, true).await?;
+    drop(guard);
+    published(&app, &fork, ready);
     tracing::info!(fork, version = meta.version, "publish succeeded");
     Ok(no_content())
 }

@@ -202,7 +202,7 @@ pub async fn finalize(
     meta: &VersionMeta,
     files: Vec<(Kind, PathBuf)>,
     in_progress: bool,
-) -> anyhow::Result<()> {
+) -> anyhow::Result<bool> {
     let base = app.cfg.base_url.clone().unwrap_or_default();
     let (fork_s, meta_c, pool) = (fork.to_owned(), meta.clone(), app.pool.clone());
     let p = tokio::task::spawn_blocking(move || {
@@ -244,11 +244,42 @@ pub async fn finalize(
             .execute(&mut *tx)
             .await?;
     }
+    // content left over from a pruned build or an interrupted publish: ingest
+    // skips versions that have content, so reuse it or have it ingested again
+    let content: Option<Vec<u8>> = sqlx::query_scalar(
+        "SELECT manifest_hash FROM content_version WHERE fork_id = ? AND version = ?",
+    )
+    .bind(fork_id)
+    .bind(&meta.version)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let ready = match content {
+        Some(hash) if hash == p.hashed.manifest_hash => {
+            sqlx::query("UPDATE fork_version SET available = 1 WHERE id = ?")
+                .bind(vid)
+                .execute(&mut *tx)
+                .await?;
+            true
+        }
+        Some(_) => {
+            sqlx::query("DELETE FROM content_version WHERE fork_id = ? AND version = ?")
+                .bind(fork_id)
+                .bind(&meta.version)
+                .execute(&mut *tx)
+                .await?;
+            false
+        }
+        None => false,
+    };
     tx.commit().await?;
 
-    app.prehash.put(&p.client_path, p.hashed);
-    app.trigger_ingest(fork);
-    Ok(())
+    app.versions.invalidate(fork, &meta.version).await;
+    if ready {
+        crate::manifest::rebuild(app, fork).await?;
+    } else {
+        app.prehash.put(&p.client_path, p.hashed);
+    }
+    Ok(ready)
 }
 
 pub async fn version_exists(app: &App, fork: &str, version: &str) -> sqlx::Result<bool> {

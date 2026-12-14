@@ -109,6 +109,7 @@ pub async fn ingest_fork(app: &AppState, fork: &str) -> anyhow::Result<usize> {
     .into_iter()
     .collect();
     skip.insert(".tmp".into());
+    skip.extend(app.publishing(fork));
 
     let client_zip = format!("{}.zip", cfg.client_zip_name);
     let dir = app.fork_dir(fork);
@@ -290,6 +291,9 @@ pub async fn delete_timed_out_publishes(app: &AppState) -> anyhow::Result<()> {
     .fetch_all(&app.db)
     .await?;
     for (fork, version) in &rows {
+        let Some(_guard) = app.lock_publish(fork, version) else {
+            continue;
+        };
         tracing::info!(fork, version, "deleting timed out publish");
         publish::abort(app, fork, version).await?;
     }
