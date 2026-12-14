@@ -2903,6 +2903,8 @@ dependencies = [
  "futures",
  "hex",
  "http-body-util",
+ "hyper",
+ "hyper-util",
  "metrics",
  "metrics-exporter-prometheus",
  "moka",

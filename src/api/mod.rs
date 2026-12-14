@@ -88,11 +88,8 @@ pub fn router(app: AppState) -> Router {
     routes.layer(TraceLayer::new_for_http()).with_state(app)
 }
 
-pub fn service(
-    app: AppState,
-) -> axum::routing::IntoMakeService<tower_http::normalize_path::NormalizePath<Router>> {
-    let svc = NormalizePathLayer::trim_trailing_slash().layer(router(app));
-    axum::ServiceExt::<Request>::into_make_service(svc)
+pub fn service(app: AppState) -> tower_http::normalize_path::NormalizePath<Router> {
+    NormalizePathLayer::trim_trailing_slash().layer(router(app))
 }
 
 async fn track(req: Request, next: Next) -> Response {
