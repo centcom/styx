@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["requests", "zstandard"]
+# ///
 import argparse
 import hashlib
 import http.server
@@ -73,7 +77,9 @@ class Cdn:
         self.fork = a.fork
         self.s = requests.Session()
         self.s.headers["Authorization"] = f"Bearer {a.token}"
-        self.read_auth = (a.user, a.password) if a.user else None
+        self.read = requests.Session()
+        if a.user:
+            self.read.auth = (a.user, a.password)
 
     def url(self, path):
         return f"{self.base}/fork/{self.fork}/{path}"
@@ -119,7 +125,7 @@ class Cdn:
         log(f"one-shot publish done in {time.monotonic() - t:.1f}s")
 
     def builds(self):
-        r = requests.get(self.url("manifest"), auth=self.read_auth)
+        r = self.read.get(self.url("manifest"))
         return r.json().get("builds", {}) if r.ok else {}
 
     def wait(self, version, timeout):
@@ -157,11 +163,11 @@ def serve_archive(files, host, port):
     return srv, url
 
 
-def verify(cdn, a):
+def verify(cdn, a, need_build):
     import zstandard
 
     base = cdn.url(f"version/{a.version}")
-    r = check(requests.get(f"{base}/manifest", headers={"Accept-Encoding": "zstd"}, stream=True), "manifest")
+    r = check(cdn.read.get(f"{base}/manifest", headers={"Accept-Encoding": "zstd"}, stream=True), "manifest")
     text = r.raw.read(decode_content=False)
     if r.headers.get("Content-Encoding") == "zstd":
         text = zstandard.ZstdDecompressor().stream_reader(io.BytesIO(text)).read()
@@ -169,7 +175,8 @@ def verify(cdn, a):
     if hashlib.blake2b(text, digest_size=32).hexdigest().upper() != mhash.upper():
         die("manifest hash header doesn't match manifest body")
     lines = text.decode().splitlines()
-    assert lines[0] == "Robust Content Manifest 1"
+    if lines[0] != "Robust Content Manifest 1":
+        die(f"unexpected manifest header: {lines[0]!r}")
     entries = [l.split(" ", 1) for l in lines[1:]]
     log(f"manifest ok: {len(entries)} files, hash {mhash}")
 
@@ -181,7 +188,7 @@ def verify(cdn, a):
             "X-Robust-Download-Protocol": "1",
             "Accept-Encoding": "zstd" if zstd else "identity",
         }
-        r = check(requests.post(f"{base}/download", data=body, headers=h, stream=True), "download")
+        r = check(cdn.read.post(f"{base}/download", data=body, headers=h, stream=True), "download")
         wire = r.raw.read(decode_content=False)
         data = wire
         if r.headers.get("Content-Encoding") == "zstd":
@@ -210,9 +217,12 @@ def verify(cdn, a):
 
     build = cdn.builds().get(a.version)
     if not build:
-        die("version missing from fork manifest")
+        if need_build:
+            die("version missing from fork manifest")
+        log("no build in the fork manifest, skipping the server zips")
+        return
     for platform, srv in build["server"].items():
-        z = requests.get(srv["url"], auth=cdn.read_auth)
+        z = cdn.read.get(srv["url"])
         check(z, f"server {platform}")
         if hashlib.sha256(z.content).hexdigest().upper() != srv["sha256"]:
             die(f"server {platform}: sha256 mismatch")
@@ -231,14 +241,15 @@ def main():
         "  publish.py build/client.zip=SS14.Client.zip -v 1.2.3\n"
         "  publish.py --client-dir ./Resources -v dev-1\n"
         "  publish.py --one-shot SS14.Client.zip SS14.Server_linux-x64.zip\n"
-        "  publish.py --archive-url https://example.com/artifact.zip -v 1.2.3",
+        "  publish.py --archive-url https://example.com/artifact.zip -v 1.2.3\n"
+        "  publish.py -v 1.2.3 --verify          (only check a version that's there)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("files", nargs="*", help="zip files, optionally path=NameOnCdn.zip")
     p.add_argument("-u", "--url", default=os.environ.get("CDN_URL", "http://127.0.0.1:8080"))
     p.add_argument("-f", "--fork", default=os.environ.get("CDN_FORK", "wizards"))
     p.add_argument("-t", "--token", default=os.environ.get("CDN_TOKEN", "token"))
-    p.add_argument("-v", "--version", default=time.strftime("test-%Y%m%d-%H%M%S"))
+    p.add_argument("-v", "--version", help="default: test-<timestamp>")
     p.add_argument("-e", "--engine", default="0.0.0")
     p.add_argument("--client-dir", help="zip this directory as the client zip")
     p.add_argument("--client-name", default="SS14.Client", help="client zip name without .zip")
@@ -258,6 +269,12 @@ def main():
     a = p.parse_args()
 
     cdn = Cdn(a)
+    if a.verify and a.version and not (a.files or a.fake or a.client_dir or a.archive_url):
+        verify(cdn, a, need_build=False)
+        print(a.version)
+        return
+    a.version = a.version or time.strftime("test-%Y%m%d-%H%M%S")
+
     with tempfile.TemporaryDirectory() as tmp:
         files = parse_files(a.files)
         if a.fake:
@@ -290,7 +307,7 @@ def main():
             cdn.wait(a.version, a.wait_timeout)
             log(f"publish → available: {time.monotonic() - t:.1f}s")
         if a.verify:
-            verify(cdn, a)
+            verify(cdn, a, need_build=True)
     print(a.version)
 
 

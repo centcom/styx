@@ -42,13 +42,12 @@ This makes the version's content downloadable for launchers. It doesn't add a bu
 
 ## Testing a publish
 
-`scripts/publish.py` publishes to any Robust.Cdn or styx and can check the result:
+`scripts/publish.py` publishes to any Robust.Cdn or styx and can check the result. It needs Python 3 with `requests` and `zstandard`; `uv run scripts/publish.py` fetches them by itself.
 
 ```bash
 scripts/publish.py --fake --verify
 scripts/publish.py SS14.Client.zip SS14.Server_linux-x64.zip -v 1.2.3 --verify
+scripts/publish.py -v 1.2.3 --verify
 ```
 
-`--fake` generates a tiny client and server, `--verify` waits for the version to show up, then downloads everything back in every mode and checks the hashes and `build.json`. It reads `CDN_URL`, `CDN_FORK` and `CDN_TOKEN`; `--help` lists the rest.
-
-`scripts/test_download.py <url of a version>` is a quicker check that downloads a random sample of files.
+`--fake` generates a tiny client and server, `--verify` waits for the version to show up, then downloads everything back in every mode and checks the hashes and `build.json`. With nothing to publish, `--verify` only checks a version that is already there. It reads `CDN_URL`, `CDN_FORK` and `CDN_TOKEN`; `--help` lists the rest.
