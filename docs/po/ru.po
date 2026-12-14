@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Styx\n"
-"POT-Creation-Date: 2026-12-14T16:46:05+05:00\n"
+"POT-Creation-Date: 2026-12-14T17:15:02+05:00\n"
 "PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
 "Last-Translator: JerryImMouse\n"
 "Language-Team: none\n"
@@ -363,9 +363,8 @@ msgstr ""
 "не вышло."
 
 #: src/getting-started/binary.md:3
-msgid "Styx is a single binary. Build it with a current stable Rust:"
-msgstr ""
-"Styx собирается в один бинарник. Соберите его актуальным стабильным Rust:"
+msgid "Styx is a single binary. Build it with Rust 1.97 or newer:"
+msgstr "Styx собирается в один бинарник. Соберите его Rust 1.97 или новее:"
 
 #: src/getting-started/binary.md:10
 msgid "Then put a config file in place and start it:"
