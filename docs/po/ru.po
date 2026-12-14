@@ -1,0 +1,2792 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Styx\n"
+"POT-Creation-Date: 2026-12-14T16:00:00+05:00\n"
+"PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
+"Last-Translator: JerryImMouse\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/SUMMARY.md:1
+msgid "Summary"
+msgstr "Содержание"
+
+#: src/SUMMARY.md:3 src/introduction.md:1
+msgid "Introduction"
+msgstr "Введение"
+
+#: src/SUMMARY.md:5
+msgid "Getting started"
+msgstr "Начало работы"
+
+#: src/SUMMARY.md:7 src/getting-started/docker.md:1
+msgid "Running with Docker Compose"
+msgstr "Запуск через Docker Compose"
+
+#: src/SUMMARY.md:8 src/getting-started/binary.md:1
+msgid "Running without Docker"
+msgstr "Запуск без Docker"
+
+#: src/SUMMARY.md:9 src/getting-started/migrating.md:1
+msgid "Moving from Robust.Cdn"
+msgstr "Переезд с Robust.Cdn"
+
+#: src/SUMMARY.md:11
+msgid "Running styx"
+msgstr "Работа со styx"
+
+#: src/SUMMARY.md:13 src/configuration/overview.md:1
+msgid "Configuration"
+msgstr "Конфигурация"
+
+#: src/SUMMARY.md:14 src/configuration/forks.md:1
+msgid "Forks"
+msgstr "Форки"
+
+#: src/SUMMARY.md:15 src/configuration/tuning.md:1
+msgid "Tuning"
+msgstr "Тонкая настройка"
+
+#: src/SUMMARY.md:16 src/operating/publishing.md:1
+msgid "Publishing builds"
+msgstr "Публикация сборок"
+
+#: src/SUMMARY.md:17 src/operating/downloads.md:1
+msgid "How downloads are served"
+msgstr "Как отдаются загрузки"
+
+#: src/SUMMARY.md:18 src/operating/cleanup.md:1
+msgid "Pruning and cleanup"
+msgstr "Очистка старого"
+
+#: src/SUMMARY.md:20
+msgid "Keeping an eye on it"
+msgstr "Наблюдение"
+
+#: src/SUMMARY.md:22 src/monitoring/logging.md:1
+msgid "Logging"
+msgstr "Логирование"
+
+#: src/SUMMARY.md:23 src/monitoring/metrics.md:1
+msgid "Metrics and Grafana"
+msgstr "Метрики и Grafana"
+
+#: src/SUMMARY.md:25
+msgid "Reference"
+msgstr "Справочник"
+
+#: src/SUMMARY.md:27 src/reference/cli.md:1
+msgid "CLI"
+msgstr "CLI"
+
+#: src/SUMMARY.md:28 src/reference/http-api.md:1
+msgid "HTTP API"
+msgstr "HTTP API"
+
+#: src/SUMMARY.md:29 src/reference/config.md:1
+msgid "Configuration keys"
+msgstr "Ключи конфигурации"
+
+#: src/SUMMARY.md:31
+msgid "Appendix"
+msgstr "Приложения"
+
+#: src/SUMMARY.md:33 src/appendix/robust-cdn.md:1
+msgid "Differences from Robust.Cdn"
+msgstr "Отличия от Robust.Cdn"
+
+#: src/SUMMARY.md:34 src/appendix/benchmarks.md:1
+msgid "Benchmarks"
+msgstr "Бенчмарки"
+
+#: src/introduction.md:3
+msgid ""
+"Styx is a content CDN and build manifest server for [Space Station 14]"
+"(https://spacestation14.com). It does the job of [Robust.Cdn](https://"
+"github.com/space-wizards/Robust.Cdn): your CI publishes builds to it, game "
+"servers and watchdogs fetch server builds from its manifest, and launchers "
+"download the client content from it."
+msgstr ""
+"Styx это CDN контента и сервер манифеста сборок для [Space Station 14]"
+"(https://spacestation14.com). Он делает то же, что [Robust.Cdn](https://"
+"github.com/space-wizards/Robust.Cdn): ваш CI публикует в него сборки, "
+"игровые серверы и вочдоги берут серверные сборки из его манифеста, а "
+"лаунчеры скачивают из него клиентский контент."
+
+#: src/introduction.md:5
+msgid ""
+"It is a drop-in replacement. The HTTP API, the build directory layout, "
+"`build.json` and the manifest hashes are the same, so launchers, watchdogs "
+"([SS14.Watchdog](https://github.com/space-wizards/SS14.Watchdog) or "
+"[cerberus](https://github.com/centcom/cerberus)) and existing publish "
+"workflows keep working without changes. Its own settings live in `styx.toml` "
+"rather than `appsettings.json`, and `styx convert-config` writes one from "
+"the other."
+msgstr ""
+"Это полноценная замена. HTTP API, структура каталога сборок, `build.json` и "
+"хеши манифестов те же, поэтому лаунчеры, вочдоги ([SS14.Watchdog](https://"
+"github.com/space-wizards/SS14.Watchdog) или [cerberus](https://github.com/"
+"centcom/cerberus)) и существующие воркфлоу публикации продолжают работать "
+"без изменений. Собственные настройки styx хранит в `styx.toml`, а не в "
+"`appsettings.json`, и `styx convert-config` делает одно из другого."
+
+#: src/introduction.md:7
+msgid "Why styx and not Robust.Cdn?"
+msgstr "Почему styx, а не Robust.Cdn?"
+
+#: src/introduction.md:9
+msgid ""
+"**It's fast.** A published version is downloadable in under a second instead "
+"of half a minute, and full client downloads go out about ten times faster. "
+"[Benchmarks](appendix/benchmarks.md) has the numbers."
+msgstr ""
+"**Он быстрый.** Опубликованная версия доступна для скачивания меньше чем за "
+"секунду вместо полминуты, а полная загрузка клиента идёт примерно в десять "
+"раз быстрее. Цифры есть в разделе [Бенчмарки](appendix/benchmarks.md)."
+
+#: src/introduction.md:10
+msgid ""
+"**Blobs live on disk.** Robust.Cdn keeps every file of every client version "
+"inside SQLite. Styx keeps them as files and only the metadata in its "
+"database, which stays small."
+msgstr ""
+"**Блобы лежат на диске.** Robust.Cdn хранит каждый файл каждой версии "
+"клиента внутри SQLite. Styx хранит их файлами, а в базе только метаданные, "
+"поэтому она остаётся маленькой."
+
+#: src/introduction.md:11
+msgid ""
+"**It doesn't fall over under load.** Robust.Cdn answers some manifest "
+"requests with a 500 when many launchers ask at once. Styx doesn't."
+msgstr ""
+"**Не падает под нагрузкой.** Robust.Cdn отвечает 500 на часть запросов "
+"манифеста, когда много лаунчеров спрашивают одновременно. Styx так не делает."
+
+#: src/introduction.md:12
+msgid ""
+"**Bugs are fixed.** Path traversal through publish, empty update tokens, "
+"pruning that deleted the latest build and a few more. [Differences from "
+"Robust.Cdn](appendix/robust-cdn.md) lists them."
+msgstr ""
+"**Баги исправлены.** Обход пути через публикацию, пустые токены, очистка, "
+"удалявшая последнюю сборку, и ещё несколько. Список есть в разделе [Отличия "
+"от Robust.Cdn](appendix/robust-cdn.md)."
+
+#: src/introduction.md:13
+msgid ""
+"**Metrics and logs.** Prometheus metrics, logs to Loki, and a Grafana "
+"dashboard ready to use."
+msgstr ""
+"**Метрики и логи.** Метрики Prometheus, логи в Loki и готовый дашборд "
+"Grafana."
+
+#: src/introduction.md:15
+msgid ""
+"Stay with Robust.Cdn if you need Windows, or the CDN the Space Wizards "
+"maintain and document."
+msgstr ""
+"Оставайтесь на Robust.Cdn, если вам нужен Windows или CDN, который "
+"поддерживают и документируют Space Wizards."
+
+#: src/introduction.md:17
+msgid "How this book is organised"
+msgstr "Как устроена эта книга"
+
+#: src/introduction.md:19
+msgid ""
+"[Getting started](getting-started/docker.md) gets styx running, with Docker "
+"or without, and moves an existing Robust.Cdn over."
+msgstr ""
+"[Начало работы](getting-started/docker.md) рассказывает, как запустить styx, "
+"с Docker или без, и перенести на него существующий Robust.Cdn."
+
+#: src/introduction.md:21
+msgid ""
+"[Running styx](configuration/overview.md) covers the config file, publishing "
+"builds, how downloads are served and how old builds are cleaned up."
+msgstr ""
+"[Работа со styx](configuration/overview.md) описывает файл конфигурации, "
+"публикацию сборок, то, как отдаются загрузки и как убираются старые сборки."
+
+#: src/introduction.md:23
+msgid ""
+"[Keeping an eye on it](monitoring/logging.md) is about logs, metrics and the "
+"dashboard."
+msgstr ""
+"[Наблюдение](monitoring/logging.md) посвящено логам, метрикам и дашборду."
+
+#: src/introduction.md:25
+msgid ""
+"The [reference](reference/cli.md) lists every command, HTTP route and config "
+"key."
+msgstr ""
+"В [справочнике](reference/cli.md) перечислены все команды, HTTP-маршруты и "
+"ключи конфигурации."
+
+#: src/introduction.md:27
+msgid "Getting help"
+msgstr "Где получить помощь"
+
+#: src/introduction.md:29
+msgid ""
+"Styx lives at [github.com/centcom/styx](https://github.com/centcom/styx). "
+"Report bugs and ask questions in its issues. Every page here has an edit "
+"button in the top right if something is wrong or unclear."
+msgstr ""
+"Styx живёт на [github.com/centcom/styx](https://github.com/centcom/styx). "
+"Сообщайте о багах и задавайте вопросы в его issues. На каждой странице здесь "
+"есть кнопка правки в правом верхнем углу, если что-то неверно или непонятно."
+
+#: src/introduction.md:31
+msgid ""
+"Want to help with the code or the translation? [CONTRIBUTING.md](https://"
+"github.com/centcom/styx/blob/master/CONTRIBUTING.md) has what you need to "
+"get started."
+msgstr ""
+"Хотите помочь с кодом или переводом? В [CONTRIBUTING.md](https://github.com/"
+"centcom/styx/blob/master/CONTRIBUTING.md) есть всё, чтобы начать."
+
+#: src/getting-started/docker.md:3
+msgid ""
+"The repository has a `docker-compose.yml` that runs styx with Prometheus, "
+"Loki and Grafana next to it."
+msgstr ""
+"В репозитории есть `docker-compose.yml`, который запускает styx вместе с "
+"Prometheus, Loki и Grafana."
+
+#: src/getting-started/docker.md:9
+msgid "# base_url, your forks and their update tokens\n"
+msgstr "# base_url, ваши форки и их токены\n"
+
+#: src/getting-started/docker.md:13
+msgid "That gives you:"
+msgstr "Это даёт:"
+
+#: src/getting-started/docker.md:15
+msgid ""
+"styx on port 8080, the same port as the Robust.Cdn image, so it can sit "
+"behind your existing reverse proxy unchanged;"
+msgstr ""
+"styx на порту 8080, том же, что у образа Robust.Cdn, так что он встаёт за "
+"ваш обратный прокси без изменений;"
+
+#: src/getting-started/docker.md:16
+msgid "Grafana on port 3000 with the styx dashboard and its logs;"
+msgstr "Grafana на порту 3000 с дашбордом styx и его логами;"
+
+#: src/getting-started/docker.md:17
+msgid ""
+"Prometheus scraping styx's `/metrics`, and Loki collecting its logs. Neither "
+"is published on the host."
+msgstr ""
+"Prometheus, который собирает `/metrics` styx, и Loki, который собирает его "
+"логи. Ни тот, ни другой не публикуются на хосте."
+
+#: src/getting-started/docker.md:19
+msgid ""
+"Grafana in the compose file lets anyone in as an admin without a password. "
+"That's fine on your own machine; on a server, keep port 3000 off the "
+"internet or set up a login."
+msgstr ""
+"Grafana в compose-файле пускает любого как администратора без пароля. На "
+"своей машине это нормально; на сервере закройте порт 3000 от интернета или "
+"настройте вход."
+
+#: src/getting-started/docker.md:21
+msgid "The container"
+msgstr "Контейнер"
+
+#: src/getting-started/docker.md:23
+msgid ""
+"The image runs styx as an unprivileged `styx` user and keeps everything in "
+"the `/data` volume: the database, the blobs, the builds and the stream "
+"packs. The compose file mounts your `styx.toml` at `/etc/styx/styx.toml`."
+msgstr ""
+"Образ запускает styx от непривилегированного пользователя `styx` и держит "
+"всё в томе `/data`: базу, блобы, сборки и stream-пакеты. Compose-файл "
+"монтирует ваш `styx.toml` в `/etc/styx/styx.toml`."
+
+#: src/getting-started/docker.md:25
+msgid ""
+"The storage paths are set by environment variables in the image, so the "
+"`[storage]` section of your file doesn't matter inside the container. Any "
+"other key can be set the same way, see [Configuration](../configuration/"
+"overview.md#environment-variables)."
+msgstr ""
+"Пути хранилища задаются в образе переменными окружения, поэтому секция "
+"`[storage]` вашего файла внутри контейнера не важна. Любой другой ключ можно "
+"задать так же, см. [Конфигурация](../configuration/overview.md#переменные-"
+"окружения)."
+
+#: src/getting-started/docker.md:27
+msgid ""
+"The container has a health check on `/health` and stops on SIGTERM, "
+"finishing requests in flight first."
+msgstr ""
+"У контейнера есть health check на `/health`, и он останавливается по "
+"SIGTERM, сначала дообслужив текущие запросы."
+
+#: src/getting-started/docker.md:29
+msgid "Published images"
+msgstr "Готовые образы"
+
+#: src/getting-started/docker.md:31
+msgid ""
+"Tagged releases are published to `ghcr.io/centcom/styx`. To use one instead "
+"of building, replace `build: .` in the compose file with:"
+msgstr ""
+"Релизы с тегами публикуются в `ghcr.io/centcom/styx`. Чтобы взять готовый "
+"образ вместо сборки, замените в compose-файле `build: .` на:"
+
+#: src/getting-started/docker.md:34
+msgid "image"
+msgstr "image"
+
+#: src/getting-started/docker.md:34
+msgid "ghcr.io/centcom/styx:0.1"
+msgstr "ghcr.io/centcom/styx:0.1"
+
+#: src/getting-started/binary.md:3
+msgid "Styx is a single binary. Build it with a current stable Rust:"
+msgstr ""
+"Styx собирается в один бинарник. Соберите его актуальным стабильным Rust:"
+
+#: src/getting-started/binary.md:10
+msgid "Then put a config file in place and start it:"
+msgstr "Затем положите файл конфигурации и запустите:"
+
+#: src/getting-started/binary.md:18
+msgid ""
+"Paths in `[storage]` are relative to the working directory. Styx creates the "
+"database and the directories on start."
+msgstr ""
+"Пути в `[storage]` считаются от рабочего каталога. Styx создаёт базу и "
+"каталоги при запуске."
+
+#: src/getting-started/binary.md:20
+msgid "systemd"
+msgstr "systemd"
+
+#: src/getting-started/binary.md:22
+msgid ""
+"`deploy/styx.service` is a unit for running styx as a service. It expects a "
+"`styx` user and keeps the data in `/var/lib/styx`:"
+msgstr ""
+"`deploy/styx.service` запускает styx как сервис systemd. Он ожидает "
+"пользователя `styx` и хранит данные в `/var/lib/styx`:"
+
+#: src/getting-started/binary.md:32
+msgid ""
+"The unit uses `Type=notify`: styx tells systemd it's ready once it listens, "
+"so units ordered after it start when the CDN can actually answer. The "
+"filesystem is read-only to styx except `/var/lib/styx`; if your `[storage]` "
+"paths are elsewhere, add them to `ReadWritePaths`."
+msgstr ""
+"Юнит использует `Type=notify`: styx сообщает systemd о готовности, когда "
+"начинает слушать порт, поэтому юниты, упорядоченные после него, стартуют, "
+"когда CDN действительно может ответить. Файловая система для styx доступна "
+"только на чтение, кроме `/var/lib/styx`; если ваши пути `[storage]` лежат в "
+"другом месте, добавьте их в `ReadWritePaths`."
+
+#: src/getting-started/migrating.md:3
+msgid ""
+"Styx can take over a running Robust.Cdn with its builds and content. Nothing "
+"has to change on the side of launchers, game servers, watchdogs or CI."
+msgstr ""
+"Styx может забрать работающий Robust.Cdn вместе с его сборками и контентом. "
+"На стороне лаунчеров, игровых серверов, вочдогов и CI ничего менять не нужно."
+
+#: src/getting-started/migrating.md:5
+msgid "1. Convert the config"
+msgstr "1. Сконвертируйте конфигурацию"
+
+#: src/getting-started/migrating.md:11
+msgid ""
+"This carries over `BaseUrl`, `PathBase`, every fork with its token, private "
+"users, watchdogs to notify and prune settings, the `Cdn` section, and "
+"`Manifest.FileDiskPath` as `storage.builds`. Comments in the JSON are fine. "
+"Check the result and fill in what styx has on top, such as `[metrics]` and "
+"`[logging]`."
+msgstr ""
+"Переносятся `BaseUrl`, `PathBase`, все форки с токенами, приватные "
+"пользователи, вочдоги для уведомлений и настройки очистки, секция `Cdn` и "
+"`Manifest.FileDiskPath` как `storage.builds`. Комментарии в JSON не мешают. "
+"Проверьте результат и допишите то, чего в Robust.Cdn нет, например "
+"`[metrics]` и `[logging]`."
+
+#: src/getting-started/migrating.md:13
+msgid ""
+"Settings passed to the C# image as environment variables "
+"(`Manifest__Forks__...`) aren't in `appsettings.json`, so they aren't "
+"converted. Move them into `styx.toml`, or into `STYX_*` variables, see "
+"[Configuration](../configuration/overview.md#environment-variables)."
+msgstr ""
+"Настройки, переданные образу C# через переменные окружения "
+"(`Manifest__Forks__...`), в `appsettings.json` не попадают, поэтому и не "
+"конвертируются. Перенесите их в `styx.toml` или в переменные `STYX_*`, см. "
+"[Конфигурация](../configuration/overview.md#переменные-окружения)."
+
+#: src/getting-started/migrating.md:15
+msgid "2. Point styx at the builds"
+msgstr "2. Укажите styx на сборки"
+
+#: src/getting-started/migrating.md:17
+msgid ""
+"The builds directory has the same layout in both: `<fork>/<version>/"
+"<files>`. Set `storage.builds` to the old `Manifest.FileDiskPath`, or copy "
+"its contents into the new path. The converter already did the first."
+msgstr ""
+"Каталог сборок устроен одинаково: `<fork>/<version>/<files>`. Укажите в "
+"`storage.builds` старый `Manifest.FileDiskPath` или скопируйте его "
+"содержимое в новый путь. Первое конвертер уже сделал."
+
+#: src/getting-started/migrating.md:19
+msgid "3. Import the databases"
+msgstr "3. Импортируйте базы"
+
+#: src/getting-started/migrating.md:21
+msgid ""
+"Stop Robust.Cdn first, so its databases don't change under the import, then:"
+msgstr ""
+"Сначала остановите Robust.Cdn, чтобы его базы не менялись во время импорта, "
+"затем:"
+
+#: src/getting-started/migrating.md:27
+msgid ""
+"The content database is copied into blobs on disk, the manifest database "
+"into styx's database. A fork that isn't in `styx.toml` is imported too, but "
+"styx serves it only once you add it there. Either flag can be passed alone. "
+"Running the import again skips what's already there."
+msgstr ""
+"База контента копируется в блобы на диске, база манифеста в базу styx. Форк, "
+"которого нет в `styx.toml`, тоже импортируется, но styx начнёт его отдавать, "
+"только когда вы его туда добавите. Каждый из флагов можно передать по "
+"отдельности. Повторный импорт пропускает то, что уже есть."
+
+#: src/getting-started/migrating.md:29
+msgid ""
+"The source databases can be on a read-only mount. If one has an unmerged `-"
+"wal` file next to it, styx copies both next to its own database and reads "
+"the copy."
+msgstr ""
+"Исходные базы могут лежать на смонтированном только для чтения разделе. Если "
+"рядом с базой лежит несведённый файл `-wal`, styx копирует оба рядом со "
+"своей базой и читает копию."
+
+#: src/getting-started/migrating.md:31
+msgid ""
+"After the import styx checks that every imported build file exists under "
+"`storage.builds` and logs the ones that don't."
+msgstr ""
+"После импорта styx проверяет, что каждый импортированный файл сборки есть в "
+"`storage.builds`, и пишет в лог те, которых нет."
+
+#: src/getting-started/migrating.md:33
+msgid "4. Check and start"
+msgstr "4. Проверьте и запустите"
+
+#: src/getting-started/migrating.md:40
+msgid ""
+"`verify` rehashes every blob and fails if any is corrupted. Then start styx "
+"where Robust.Cdn was, on the same port and behind the same proxy. Old client "
+"versions are now served by styx and new ones get published to it."
+msgstr ""
+"`verify` перехеширует каждый блоб и завершается с ошибкой, если какой-то "
+"повреждён. Затем запустите styx там, где был Robust.Cdn: на том же порту и "
+"за тем же прокси. Старые версии клиента теперь отдаёт styx, а новые "
+"публикуются в него."
+
+#: src/configuration/overview.md:3
+msgid ""
+"Styx reads one TOML file, `styx.toml` in the working directory unless you "
+"pass `--config` or set `STYX_CONFIG`. The repository's `styx.example.toml` "
+"is a commented example to start from."
+msgstr ""
+"Styx читает один TOML-файл: `styx.toml` в рабочем каталоге, если не передан "
+"`--config` и не задан `STYX_CONFIG`. С примера `styx.example.toml` в "
+"репозитории удобно начать, в нём есть комментарии."
+
+#: src/configuration/overview.md:5
+msgid "A complete, minimal file:"
+msgstr "Полный минимальный файл:"
+
+#: src/configuration/overview.md:7
+msgid ""
+"```toml\n"
+"bind = \"0.0.0.0:8080\"\n"
+"base_url = \"https://cdn.example.com/\"\n"
+"\n"
+"[storage]\n"
+"database = \"data/styx.db\"\n"
+"blobs = \"data/blobs\"\n"
+"builds = \"data/builds\"\n"
+"packs = \"data/packs\"\n"
+"\n"
+"[cdn]\n"
+"default_fork = \"wizards\"\n"
+"\n"
+"[forks.wizards]\n"
+"update_token = \"replace-with: openssl rand -hex 32\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"bind = \"0.0.0.0:8080\"\n"
+"base_url = \"https://cdn.example.com/\"\n"
+"\n"
+"[storage]\n"
+"database = \"data/styx.db\"\n"
+"blobs = \"data/blobs\"\n"
+"builds = \"data/builds\"\n"
+"packs = \"data/packs\"\n"
+"\n"
+"[cdn]\n"
+"default_fork = \"wizards\"\n"
+"\n"
+"[forks.wizards]\n"
+"update_token = \"replace-with: openssl rand -hex 32\"\n"
+"```"
+
+#: src/configuration/overview.md:24
+msgid "The top-level keys:"
+msgstr "Ключи верхнего уровня:"
+
+#: src/configuration/overview.md:26
+msgid "`bind`: the address styx listens on."
+msgstr "`bind`: адрес, который слушает styx."
+
+#: src/configuration/overview.md:27
+msgid ""
+"`base_url`: the public URL of styx, ending with `/`. Build URLs in the "
+"manifest and in `build.json` start with it. Without it styx still serves "
+"content, but publishing fails."
+msgstr ""
+"`base_url`: публичный URL styx, заканчивающийся на `/`. С него начинаются "
+"URL сборок в манифесте и в `build.json`. Без него styx всё равно отдаёт "
+"контент, но публикация не работает."
+
+#: src/configuration/overview.md:28
+msgid ""
+"`path_base`: set it when a proxy serves styx under a path such as `/cdn`. "
+"Styx answers both with and without the prefix."
+msgstr ""
+"`path_base`: задайте, если прокси отдаёт styx по пути вроде `/cdn`. Styx "
+"отвечает и с префиксом, и без него."
+
+#: src/configuration/overview.md:30
+msgid "And the sections:"
+msgstr "И секции:"
+
+#: src/configuration/overview.md:32
+msgid ""
+"`[storage]`: where the database, the blobs, the published builds and the "
+"stream packs live. Styx creates them on start."
+msgstr ""
+"`[storage]`: где лежат база, блобы, опубликованные сборки и stream-пакеты. "
+"Styx создаёт их при запуске."
+
+#: src/configuration/overview.md:33
+msgid ""
+"`[cdn]`: the fork that the old `/version/...` routes serve, caches, "
+"compression and background work. See [Tuning](tuning.md)."
+msgstr ""
+"`[cdn]`: форк, который отдают старые маршруты `/version/...`, кеши, сжатие и "
+"фоновая работа. См. [Тонкая настройка](tuning.md)."
+
+#: src/configuration/overview.md:34
+msgid ""
+"`[publish]`: how long an unfinished publish is kept and how big an uploaded "
+"file can be."
+msgstr ""
+"`[publish]`: сколько хранится незаконченная публикация и насколько большим "
+"может быть загружаемый файл."
+
+#: src/configuration/overview.md:35
+msgid "`[logging]`: see [Logging](../monitoring/logging.md)."
+msgstr "`[logging]`: см. [Логирование](../monitoring/logging.md)."
+
+#: src/configuration/overview.md:36
+msgid "`[metrics]`: see [Metrics and Grafana](../monitoring/metrics.md)."
+msgstr "`[metrics]`: см. [Метрики и Grafana](../monitoring/metrics.md)."
+
+#: src/configuration/overview.md:37
+msgid ""
+"`[forks.<name>]`: one table per fork. At least one is required. See [Forks]"
+"(forks.md)."
+msgstr ""
+"`[forks.<name>]`: по таблице на форк. Нужен хотя бы один. См. [Форки]"
+"(forks.md)."
+
+#: src/configuration/overview.md:39
+msgid ""
+"[Configuration keys](../reference/config.md) lists every key with its "
+"default. Unknown keys are an error, so a typo doesn't go unnoticed."
+msgstr ""
+"В разделе [Ключи конфигурации](../reference/config.md) перечислены все ключи "
+"со значениями по умолчанию. Неизвестный ключ считается ошибкой, так что "
+"опечатка не останется незамеченной."
+
+#: src/configuration/overview.md:41
+msgid "Environment variables"
+msgstr "Переменные окружения"
+
+#: src/configuration/overview.md:43
+msgid ""
+"Every key can also be set from the environment: `STYX_` followed by the "
+"key's path, with `__` between the parts. An environment variable wins over "
+"the file."
+msgstr ""
+"Любой ключ можно задать и через окружение: `STYX_`, затем путь к ключу, "
+"части пути разделены `__`. Переменная окружения важнее файла."
+
+#: src/configuration/overview.md:46
+msgid "https://cdn.example.com/"
+msgstr "https://cdn.example.com/"
+
+#: src/configuration/overview.md:47
+msgid "wizards"
+msgstr "wizards"
+
+#: src/configuration/overview.md:48
+msgid "..."
+msgstr "..."
+
+#: src/configuration/overview.md:49
+msgid "http://loki:3100"
+msgstr "http://loki:3100"
+
+#: src/configuration/overview.md:52
+msgid ""
+"This is handy for keeping tokens out of the file. When the config file "
+"doesn't exist, styx starts from the environment alone."
+msgstr ""
+"Так удобно держать токены вне файла. Если файла конфигурации нет, styx "
+"запускается только из окружения."
+
+#: src/configuration/overview.md:54
+msgid "Applying changes"
+msgstr "Применение изменений"
+
+#: src/configuration/overview.md:56
+msgid ""
+"Styx reads its config once, at start. Restart it after changing the file."
+msgstr ""
+"Styx читает конфигурацию один раз, при запуске. После изменения файла "
+"перезапустите его."
+
+#: src/configuration/forks.md:3
+msgid ""
+"Each `[forks.<name>]` table is one fork: a separate stream of builds with "
+"its own manifest at `/fork/<name>/manifest`. The name is what goes into URLs "
+"and `build.json`. It may contain ASCII letters, digits, `_`, `-` and `.`, "
+"but can't start with a `.`. Version names follow the same rule."
+msgstr ""
+"Каждая таблица `[forks.<name>]` описывает один форк: отдельный поток сборок "
+"со своим манифестом по адресу `/fork/<name>/manifest`. Имя попадает в URL и "
+"в `build.json`. В нём могут быть латинские буквы, цифры, `_`, `-` и `.`, но "
+"начинаться с `.` оно не может. Имена версий подчиняются тому же правилу."
+
+#: src/configuration/forks.md:5
+msgid ""
+"```toml\n"
+"[forks.wizards]\n"
+"update_token = \"replace-with: openssl rand -hex 32\"\n"
+"display_name = \"Wizard's Den\"\n"
+"prune_builds_days = 90\n"
+"prune_keep_latest = 1\n"
+"```"
+msgstr ""
+"```toml\n"
+"[forks.wizards]\n"
+"update_token = \"replace-with: openssl rand -hex 32\"\n"
+"display_name = \"Wizard's Den\"\n"
+"prune_builds_days = 90\n"
+"prune_keep_latest = 1\n"
+"```"
+
+#: src/configuration/forks.md:13 src/reference/http-api.md:26
+msgid "Publishing"
+msgstr "Публикация"
+
+#: src/configuration/forks.md:15
+msgid ""
+"`update_token` is what your CI sends as `Authorization: Bearer <token>` to "
+"publish. A fork without one, or with an empty one, accepts no publishes."
+msgstr ""
+"`update_token` ваш CI отправляет как `Authorization: Bearer <token>` при "
+"публикации. Форк без токена или с пустым токеном публикации не принимает."
+
+#: src/configuration/forks.md:17
+msgid ""
+"Styx tells the client zip from the server zips by name. `client_zip_name` is "
+"the client's name without `.zip` (`SS14.Client` by default), and "
+"`server_zip_name` is the prefix of the server zips (`SS14.Server_`), "
+"followed by the platform: `SS14.Server_linux-x64.zip`. Other files aren't "
+"part of the build."
+msgstr ""
+"Клиентский zip styx отличает от серверных по имени. `client_zip_name` задаёт "
+"имя клиента без `.zip` (по умолчанию `SS14.Client`), а `server_zip_name` "
+"задаёт префикс серверных zip (`SS14.Server_`), за которым идёт платформа: "
+"`SS14.Server_linux-x64.zip`. Остальные файлы в сборку не входят."
+
+#: src/configuration/forks.md:19
+msgid "[Publishing builds](../operating/publishing.md) has the details."
+msgstr ""
+"Подробности есть в разделе [Публикация сборок](../operating/publishing.md)."
+
+#: src/configuration/forks.md:21
+msgid "Private forks"
+msgstr "Приватные форки"
+
+#: src/configuration/forks.md:23
+msgid ""
+"```toml\n"
+"[forks.secret]\n"
+"update_token = \"...\"\n"
+"private = true\n"
+"private_users = { alice = \"a-password\", ci = \"another-password\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[forks.secret]\n"
+"update_token = \"...\"\n"
+"private = true\n"
+"private_users = { alice = \"a-password\", ci = \"another-password\" }\n"
+"```"
+
+#: src/configuration/forks.md:30
+msgid ""
+"The manifest, the build files and the builds page of a private fork ask for "
+"HTTP basic auth with one of `private_users`. Client content isn't protected, "
+"the same as in Robust.Cdn: a launcher downloads it by version, and the "
+"version names come from the protected manifest."
+msgstr ""
+"Манифест, файлы сборок и страница сборок приватного форка требуют HTTP basic "
+"auth с одним из `private_users`. Клиентский контент не защищён, как и в "
+"Robust.Cdn: лаунчер скачивает его по версии, а имена версий берутся из "
+"защищённого манифеста."
+
+#: src/configuration/forks.md:32
+msgid "Notifying watchdogs"
+msgstr "Уведомление вочдогов"
+
+#: src/configuration/forks.md:34
+msgid ""
+"Styx can tell watchdogs that a new build is out, so they update without "
+"waiting for their next check:"
+msgstr ""
+"Styx может сообщить вочдогам о новой сборке, чтобы они обновились, не "
+"дожидаясь следующей проверки:"
+
+#: src/configuration/forks.md:36
+msgid ""
+"```toml\n"
+"[[forks.wizards.notify_watchdogs]]\n"
+"watchdog_url = \"http://watchdog:5000/\"\n"
+"instance = \"main\"\n"
+"api_token = \"the-instance-api-token\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[[forks.wizards.notify_watchdogs]]\n"
+"watchdog_url = \"http://watchdog:5000/\"\n"
+"instance = \"main\"\n"
+"api_token = \"the-instance-api-token\"\n"
+"```"
+
+#: src/configuration/forks.md:43
+msgid ""
+"Once a new version is ready to download, styx sends `POST <watchdog_url>/"
+"instances/<instance>/update` with basic auth `instance:api_token`, which is "
+"what SS14.Watchdog and cerberus expect. A failed notification is retried "
+"twice, after 2 and 10 seconds, and then logged and counted in "
+"`styx_watchdog_notify_total`."
+msgstr ""
+"Когда новая версия готова к скачиванию, styx отправляет `POST <watchdog_url>/"
+"instances/<instance>/update` с basic auth `instance:api_token`, как и ждут "
+"SS14.Watchdog и cerberus. Неудачное уведомление повторяется дважды, через 2 "
+"и 10 секунд, после чего пишется в лог и учитывается в "
+"`styx_watchdog_notify_total`."
+
+#: src/configuration/forks.md:45 src/operating/cleanup.md:3
+msgid "Old builds"
+msgstr "Старые сборки"
+
+#: src/configuration/forks.md:47
+msgid ""
+"`prune_builds_days` and `prune_keep_latest` say how long builds stay; "
+"`prune_content` also removes old client content. See [Pruning and cleanup]"
+"(../operating/cleanup.md)."
+msgstr ""
+"`prune_builds_days` и `prune_keep_latest` задают, сколько хранятся сборки; "
+"`prune_content` удаляет ещё и старый клиентский контент. См. [Очистка "
+"старого](../operating/cleanup.md)."
+
+#: src/configuration/forks.md:49
+msgid "The builds page"
+msgstr "Страница сборок"
+
+#: src/configuration/forks.md:51
+msgid ""
+"`/fork/<name>` is an HTML page with the latest builds and their server "
+"downloads. `display_name` is its title, and `builds_page_link` with "
+"`builds_page_link_text` add a link to it, for example to your changelog."
+msgstr ""
+"`/fork/<name>` отдаёт HTML-страницу с последними сборками и ссылками на "
+"серверные загрузки. `display_name` задаёт её заголовок, а `builds_page_link` "
+"с `builds_page_link_text` добавляют на неё ссылку, например на ваш чейнджлог."
+
+#: src/configuration/tuning.md:3
+msgid ""
+"The defaults are fine for most CDNs. This page is for when you want to know "
+"what the `[cdn]` knobs do."
+msgstr ""
+"Значения по умолчанию подходят большинству CDN. Эта страница для тех, кто "
+"хочет знать, что делают ручки `[cdn]`."
+
+#: src/configuration/tuning.md:5
+msgid "Memory"
+msgstr "Память"
+
+#: src/configuration/tuning.md:7
+msgid ""
+"`blob_cache_mb` (512): blobs kept in memory, so popular files aren't read "
+"from disk each time."
+msgstr ""
+"`blob_cache_mb` (512): блобы в памяти, чтобы популярные файлы не читались с "
+"диска каждый раз."
+
+#: src/configuration/tuning.md:8
+msgid "`version_cache_mb` (64): per-version download indexes kept in memory."
+msgstr "`version_cache_mb` (64): индексы загрузки по версиям в памяти."
+
+#: src/configuration/tuning.md:10
+msgid "Both are upper bounds, not allocations."
+msgstr "Оба значения задают верхнюю границу, а не выделяемую память."
+
+#: src/configuration/tuning.md:12
+msgid "Threads"
+msgstr "Потоки"
+
+#: src/configuration/tuning.md:14
+msgid ""
+"`ingest_threads` (0 = all cores): threads that hash and compress a client "
+"zip during ingest."
+msgstr ""
+"`ingest_threads` (0 = все ядра): потоки, которые хешируют и сжимают "
+"клиентский zip при приёме."
+
+#: src/configuration/tuning.md:15
+msgid ""
+"`background_threads` (0 = half the cores): threads for recompression and "
+"stream packs, so background work doesn't starve downloads."
+msgstr ""
+"`background_threads` (0 = половина ядер): потоки для пересжатия и stream-"
+"пакетов, чтобы фоновая работа не отнимала ресурсы у загрузок."
+
+#: src/configuration/tuning.md:17
+msgid "Compression of stored blobs"
+msgstr "Сжатие хранимых блобов"
+
+#: src/configuration/tuning.md:19
+msgid "`blob_compress` (true): store blobs compressed with zstd."
+msgstr "`blob_compress` (true): хранить блобы сжатыми zstd."
+
+#: src/configuration/tuning.md:20
+msgid "`blob_compress_level` (18): the level blobs end up at."
+msgstr ""
+"`blob_compress_level` (18): уровень, до которого в итоге сжимаются блобы."
+
+#: src/configuration/tuning.md:21
+msgid ""
+"`blob_compress_savings_threshold` (10): a blob is stored compressed only if "
+"that saves more than this many bytes."
+msgstr ""
+"`blob_compress_savings_threshold` (10): блоб хранится сжатым, только если "
+"это экономит больше этого числа байт."
+
+#: src/configuration/tuning.md:22
+msgid ""
+"`fast_ingest` (true) and `fast_ingest_level` (3): new blobs are compressed "
+"fast at first, so a version is available within a second of being published, "
+"then recompressed to `blob_compress_level` in the background. The "
+"recompressed blob goes to a new file and the old one is deleted an hour "
+"later, so downloads already running never see a file change under them."
+msgstr ""
+"`fast_ingest` (true) и `fast_ingest_level` (3): новые блобы сначала "
+"сжимаются быстро, чтобы версия была доступна через секунду после публикации, "
+"а потом в фоне пересжимаются до `blob_compress_level`. Пересжатый блоб "
+"пишется в новый файл, а старый удаляется через час, так что уже идущие "
+"загрузки никогда не видят, как файл меняется под ними."
+
+#: src/configuration/tuning.md:23
+msgid ""
+"`manifest_compress_level` (18): the level of the stored content manifest."
+msgstr ""
+"`manifest_compress_level` (18): уровень сжатия хранимого манифеста контента."
+
+#: src/configuration/tuning.md:25
+msgid "Downloads"
+msgstr "Загрузки"
+
+#: src/configuration/tuning.md:27
+msgid ""
+"How downloads are compressed, and the `stream_*`, `send_pre_compressed` and "
+"`auto_stream_compress_ratio` keys, are described in [How downloads are "
+"served](../operating/downloads.md)."
+msgstr ""
+"Как сжимаются загрузки и что делают ключи `stream_*`, `send_pre_compressed` "
+"и `auto_stream_compress_ratio`, описано в разделе [Как отдаются загрузки](../"
+"operating/downloads.md)."
+
+#: src/configuration/tuning.md:29
+msgid "Logging requests"
+msgstr "Логирование запросов"
+
+#: src/configuration/tuning.md:31
+msgid ""
+"`log_requests` (false) logs every download request with its hash and size. "
+"It's for debugging a launcher, not for production."
+msgstr ""
+"`log_requests` (false) пишет в лог каждый запрос загрузки с его хешем и "
+"размером. Это для отладки лаунчера, не для продакшена."
+
+#: src/operating/publishing.md:3
+msgid ""
+"Styx accepts builds the same ways Robust.Cdn does, so the publish step of "
+"your CI doesn't change. Every publish request needs the fork's "
+"`update_token` as `Authorization: Bearer <token>`, and `base_url` has to be "
+"set."
+msgstr ""
+"Styx принимает сборки теми же способами, что и Robust.Cdn, так что шаг "
+"публикации в вашем CI не меняется. Каждому запросу публикации нужен "
+"`update_token` форка в виде `Authorization: Bearer <token>`, и должен быть "
+"задан `base_url`."
+
+#: src/operating/publishing.md:5
+msgid "Uploading the files"
+msgstr "Загрузка файлов"
+
+#: src/operating/publishing.md:7
+msgid "This is what the standard SS14 publish workflow does:"
+msgstr "Так делает стандартный воркфлоу публикации SS14:"
+
+#: src/operating/publishing.md:9
+msgid ""
+"`POST /fork/<fork>/publish/start` with the version and its metadata as JSON:"
+msgstr "`POST /fork/<fork>/publish/start` с версией и её метаданными в JSON:"
+
+#: src/operating/publishing.md:13
+msgid "\"version\""
+msgstr "\"version\""
+
+#: src/operating/publishing.md:13
+msgid "\"1.2.3\""
+msgstr "\"1.2.3\""
+
+#: src/operating/publishing.md:14
+msgid "\"engineVersion\""
+msgstr "\"engineVersion\""
+
+#: src/operating/publishing.md:14
+msgid "\"250.0.0\""
+msgstr "\"250.0.0\""
+
+#: src/operating/publishing.md:15
+msgid "\"sourceUrl\""
+msgstr "\"sourceUrl\""
+
+#: src/operating/publishing.md:15
+msgid "\"https://github.com/you/your-fork\""
+msgstr "\"https://github.com/you/your-fork\""
+
+#: src/operating/publishing.md:16
+msgid "\"sourceCommitId\""
+msgstr "\"sourceCommitId\""
+
+#: src/operating/publishing.md:16
+msgid "\"...\""
+msgstr "\"...\""
+
+#: src/operating/publishing.md:17
+msgid "\"sourceBranchName\""
+msgstr "\"sourceBranchName\""
+
+#: src/operating/publishing.md:17
+msgid "\"master\""
+msgstr "\"master\""
+
+#: src/operating/publishing.md:21
+msgid ""
+"The `engineSource...` fields are optional too, and the PascalCase names "
+"Robust.Cdn accepts work as well."
+msgstr ""
+"Поля `engineSource...` тоже необязательны, и имена в PascalCase, которые "
+"принимает Robust.Cdn, тоже работают."
+
+#: src/operating/publishing.md:23
+msgid ""
+"`POST /fork/<fork>/publish/file` once per zip, with the file as the body and "
+"its name and version in the `Robust-Cdn-Publish-File` and `Robust-Cdn-"
+"Publish-Version` headers. Uploading the same file twice is a `409`. An "
+"upload that breaks off leaves nothing behind, so it can simply be retried."
+msgstr ""
+"`POST /fork/<fork>/publish/file` для каждого zip: файл в теле, его имя и "
+"версия в заголовках `Robust-Cdn-Publish-File` и `Robust-Cdn-Publish-"
+"Version`. Повторная загрузка того же файла даёт `409`. Оборвавшаяся загрузка "
+"ничего после себя не оставляет, так что её можно просто повторить."
+
+#: src/operating/publishing.md:25
+msgid "`POST /fork/<fork>/publish/finish` with `{\"version\": \"1.2.3\"}`."
+msgstr "`POST /fork/<fork>/publish/finish` с `{\"version\": \"1.2.3\"}`."
+
+#: src/operating/publishing.md:27
+msgid ""
+"A publish that isn't finished within `publish.in_progress_timeout_minutes` "
+"(60) is deleted. A single file can be up to `publish.max_file_size_mb` "
+"(2048) MiB."
+msgstr ""
+"Публикация, не завершённая за `publish.in_progress_timeout_minutes` (60) "
+"минут, удаляется. Один файл может весить до `publish.max_file_size_mb` "
+"(2048) МиБ."
+
+#: src/operating/publishing.md:29
+msgid "One-shot publish"
+msgstr "Публикация одним запросом"
+
+#: src/operating/publishing.md:31
+msgid ""
+"`POST /fork/<fork>/publish` with the same JSON plus `\"archive\": \"<url>\"` "
+"makes styx download a zip of the build artifacts from that URL, for example "
+"a GitHub Actions artifact, and publish what's in it."
+msgstr ""
+"`POST /fork/<fork>/publish` с тем же JSON и `\"archive\": \"<url>\"` "
+"заставляет styx скачать по этому URL zip с артефактами сборки, например "
+"артефакт GitHub Actions, и опубликовать его содержимое."
+
+#: src/operating/publishing.md:33
+msgid "What happens on finish"
+msgstr "Что происходит при завершении"
+
+#: src/operating/publishing.md:35
+msgid ""
+"Styx checks that there's a client zip, adds a `build.json` to each server "
+"zip with the download URLs and hashes of this version, records the SHA-256 "
+"of every zip, and ingests the client zip into content. The version shows up "
+"in the fork manifest once its content is ingested, which with fast ingest "
+"takes about a second."
+msgstr ""
+"Styx проверяет, что есть клиентский zip, добавляет в каждый серверный zip "
+"`build.json` с URL загрузки и хешами этой версии, запоминает SHA-256 каждого "
+"zip и принимает клиентский zip в контент. Версия появляется в манифесте "
+"форка, когда её контент принят; с быстрым приёмом это около секунды."
+
+#: src/operating/publishing.md:37
+msgid "Ingesting from disk"
+msgstr "Приём с диска"
+
+#: src/operating/publishing.md:39
+msgid ""
+"Client content can also be put in place by hand, the way Robust.Cdn's "
+"`control/update` works: create `storage.builds/<fork>/<version>/` with the "
+"client zip in it, then `POST /fork/<fork>/control/update` with the update "
+"token, or run `styx ingest <fork>`. Styx also looks for such versions on "
+"start."
+msgstr ""
+"Клиентский контент можно положить и вручную, как работает `control/update` в "
+"Robust.Cdn: создайте `storage.builds/<fork>/<version>/` с клиентским zip "
+"внутри, затем отправьте `POST /fork/<fork>/control/update` с токеном или "
+"запустите `styx ingest <fork>`. При запуске styx тоже ищет такие версии."
+
+#: src/operating/publishing.md:41
+msgid ""
+"This makes the version's content downloadable for launchers. It doesn't add "
+"a build to the fork manifest: only a publish does that."
+msgstr ""
+"Так контент версии становится доступен лаунчерам. Сборку в манифест форка "
+"это не добавляет: это делает только публикация."
+
+#: src/operating/publishing.md:43
+msgid "Testing a publish"
+msgstr "Проверка публикации"
+
+#: src/operating/publishing.md:45
+msgid ""
+"`scripts/publish.py` publishes to any Robust.Cdn or styx and can check the "
+"result:"
+msgstr ""
+"`scripts/publish.py` публикует в любой Robust.Cdn или styx и умеет проверить "
+"результат:"
+
+#: src/operating/publishing.md:52
+msgid ""
+"`--fake` generates a tiny client and server, `--verify` waits for the "
+"version to show up, then downloads everything back in every mode and checks "
+"the hashes and `build.json`. It reads `CDN_URL`, `CDN_FORK` and `CDN_TOKEN`; "
+"`--help` lists the rest."
+msgstr ""
+"`--fake` генерирует крошечные клиент и сервер, `--verify` ждёт появления "
+"версии, затем скачивает всё обратно во всех режимах и проверяет хеши и "
+"`build.json`. Скрипт читает `CDN_URL`, `CDN_FORK` и `CDN_TOKEN`; остальное "
+"покажет `--help`."
+
+#: src/operating/publishing.md:54
+msgid ""
+"`scripts/test_download.py <url of a version>` is a quicker check that "
+"downloads a random sample of files."
+msgstr ""
+"`scripts/test_download.py <url версии>` проверяет быстрее, скачивая только "
+"случайную выборку файлов."
+
+#: src/operating/downloads.md:3
+msgid "There are two kinds of downloads: server builds and client content."
+msgstr "Загрузки бывают двух видов: серверные сборки и клиентский контент."
+
+#: src/operating/downloads.md:5
+msgid "Server builds"
+msgstr "Серверные сборки"
+
+#: src/operating/downloads.md:7
+msgid ""
+"Game servers and watchdogs read the fork manifest at `/fork/<fork>/"
+"manifest`, a JSON list of builds with the URL and SHA-256 of every zip. Styx "
+"keeps it in memory and rebuilds it after every change, sends it with an "
+"`ETag` so an unchanged manifest costs a `304`, and gzip or brotli compresses "
+"it when the client accepts that."
+msgstr ""
+"Игровые серверы и вочдоги читают манифест форка по адресу `/fork/<fork>/"
+"manifest`. Это JSON-список сборок с URL и SHA-256 каждого zip. Styx держит "
+"его в памяти и пересобирает после каждого изменения, отдаёт с `ETag`, чтобы "
+"неизменённый манифест стоил одного `304`, и сжимает gzip или brotli, если "
+"клиент это принимает."
+
+#: src/operating/downloads.md:9
+msgid ""
+"The zips themselves are files under `storage.builds`, served at `/fork/"
+"<fork>/version/<version>/file/<name>` with range requests, so an interrupted "
+"download can resume. The server zips carry a `build.json` that styx adds "
+"when the build is published, see [Publishing builds](publishing.md)."
+msgstr ""
+"Сами zip лежат файлами в `storage.builds` и отдаются по адресу `/fork/<fork>/"
+"version/<version>/file/<name>` с поддержкой range-запросов, так что "
+"прерванную загрузку можно продолжить. Внутри серверных zip лежит "
+"`build.json`, который styx добавляет при публикации, см. [Публикация сборок]"
+"(publishing.md)."
+
+#: src/operating/downloads.md:11
+msgid "Client content"
+msgstr "Клиентский контент"
+
+#: src/operating/downloads.md:13
+msgid ""
+"The launcher doesn't download the client zip. It fetches the version's "
+"content manifest, a list of every file with its blake2b hash, from `/fork/"
+"<fork>/version/<version>/manifest`, compares it with what it has, and asks `/"
+"fork/<fork>/version/<version>/download` for the files it's missing by their "
+"index in the manifest. A fresh install asks for all of them."
+msgstr ""
+"Лаунчер не скачивает клиентский zip. Он берёт манифест контента версии, то "
+"есть список всех файлов с их хешами blake2b, по адресу `/fork/<fork>/version/"
+"<version>/manifest`, сравнивает с тем, что у него есть, и запрашивает у `/"
+"fork/<fork>/version/<version>/download` недостающие файлы по их номерам в "
+"манифесте. Новая установка запрашивает все."
+
+#: src/operating/downloads.md:15
+msgid ""
+"The manifest comes with its hash in `X-Manifest-Hash`, zstd compressed when "
+"the launcher accepts that. Styx streams the requested files back in batches: "
+"blobs are read and recompressed on a separate thread pool while the previous "
+"batch is being sent, so a slow client doesn't hold a thread, and the "
+"response has a `Content-Length` whenever the size is known in advance."
+msgstr ""
+"Манифест приходит с хешем в `X-Manifest-Hash`, сжатый zstd, если лаунчер это "
+"принимает. Запрошенные файлы styx отдаёт потоком, пачками: блобы читаются и "
+"пересжимаются в отдельном пуле потоков, пока отправляется предыдущая пачка, "
+"поэтому медленный клиент не держит поток, а у ответа есть `Content-Length`, "
+"когда размер известен заранее."
+
+#: src/operating/downloads.md:17
+msgid "Compression"
+msgstr "Сжатие"
+
+#: src/operating/downloads.md:19
+msgid ""
+"The files of a download response come in one of three forms (the keys in "
+"this section and the next are in `[cdn]`):"
+msgstr ""
+"Файлы в ответе на загрузку приходят в одном из трёх видов (ключи из этого и "
+"следующего раздела лежат в `[cdn]`):"
+
+#: src/operating/downloads.md:21
+msgid ""
+"**stream**: the whole response is one zstd stream, compressed at "
+"`stream_compress_level` (5);"
+msgstr ""
+"**stream**: весь ответ идёт одним потоком zstd, сжатый с уровнем "
+"`stream_compress_level` (5);"
+
+#: src/operating/downloads.md:22
+msgid "**pre-compressed**: each blob is sent as stored, compressed or not;"
+msgstr ""
+"**pre-compressed**: каждый блоб отправляется как хранится, сжатым или нет;"
+
+#: src/operating/downloads.md:23
+msgid "**plain**: everything uncompressed."
+msgstr "**plain**: всё без сжатия."
+
+#: src/operating/downloads.md:25
+msgid ""
+"`stream_compress` (false) and `send_pre_compressed` (true) pick one of them. "
+"With `auto_stream_compress_ratio` (0.5) above zero, styx decides per request "
+"instead: when the launcher asks for more than that share of a version's "
+"files, as for a fresh install, it streams; otherwise, as for an update, it "
+"sends blobs pre-compressed. Stream compression is only used when the "
+"launcher accepts zstd."
+msgstr ""
+"`stream_compress` (false) и `send_pre_compressed` (true) выбирают один из "
+"них. Если `auto_stream_compress_ratio` (0.5) больше нуля, styx решает для "
+"каждого запроса сам: когда лаунчер просит больше этой доли файлов версии, "
+"как при новой установке, он сжимает потоком; иначе, как при обновлении, "
+"отправляет блобы уже сжатыми. Потоковое сжатие используется, только если "
+"лаунчер принимает zstd."
+
+#: src/operating/downloads.md:27
+msgid "Stream packs"
+msgstr "Stream-пакеты"
+
+#: src/operating/downloads.md:29
+msgid ""
+"A full download would mean compressing the whole client live for every new "
+"player. Instead, for the latest `stream_pack_versions` (2) versions of each "
+"fork styx compresses the content once, in manifest order, into zstd frames "
+"of about `stream_pack_chunk_kb` (1024) KiB at `stream_pack_level` (19). zstd "
+"frames can be concatenated, so a full download is just those frames sent "
+"back to back, and the parts of a request that no frame covers are compressed "
+"live. Packs are built in the background shortly after a version is ingested "
+"and are stored in `storage.packs`."
+msgstr ""
+"Полная загрузка означала бы сжимать весь клиент на лету для каждого нового "
+"игрока. Вместо этого для последних `stream_pack_versions` (2) версий каждого "
+"форка styx один раз сжимает контент в порядке манифеста во фреймы zstd "
+"примерно по `stream_pack_chunk_kb` (1024) КиБ с уровнем `stream_pack_level` "
+"(19). Фреймы zstd можно склеивать, поэтому полная загрузка состоит просто из "
+"этих фреймов подряд, а части запроса, которые не покрыты фреймами, сжимаются "
+"на лету. Пакеты собираются в фоне вскоре после приёма версии и хранятся в "
+"`storage.packs`."
+
+#: src/operating/downloads.md:31
+msgid "Set `stream_packs = false` to turn them off."
+msgstr "Чтобы их отключить, задайте `stream_packs = false`."
+
+#: src/operating/cleanup.md:5
+msgid ""
+"Once a day styx deletes builds older than the fork's `prune_builds_days` "
+"(90) from disk and from the fork manifest. The newest `prune_keep_latest` "
+"(1) builds stay however old they are, so a fork that hasn't published for a "
+"while still has something to serve. `prune_builds_days = 0` keeps everything."
+msgstr ""
+"Раз в день styx удаляет с диска и из манифеста форка сборки старше "
+"`prune_builds_days` (90) дней. Последние `prune_keep_latest` (1) сборок "
+"остаются, сколько бы им ни было, так что форку, который давно ничего не "
+"публиковал, всё равно есть что отдавать. `prune_builds_days = 0` хранит всё."
+
+#: src/operating/cleanup.md:7
+msgid "Old client content"
+msgstr "Старый клиентский контент"
+
+#: src/operating/cleanup.md:9
+msgid ""
+"Pruning a build leaves its client content in place, the same as Robust.Cdn, "
+"which never deletes content at all. With `prune_content = true` on a fork, "
+"the daily prune also removes content versions older than `prune_builds_days` "
+"that no build points to any more, keeping the newest `prune_keep_latest`, "
+"and then deletes the blobs nothing uses."
+msgstr ""
+"Удаление сборки оставляет её клиентский контент на месте, как и Robust.Cdn, "
+"который контент не удаляет вообще. С `prune_content = true` у форка "
+"ежедневная очистка удаляет ещё и версии контента старше `prune_builds_days`, "
+"на которые больше не ссылается ни одна сборка, оставляя последние "
+"`prune_keep_latest`, а затем блобы, которые никем не используются."
+
+#: src/operating/cleanup.md:11
+msgid "styx gc"
+msgstr "styx gc"
+
+#: src/operating/cleanup.md:13
+msgid "`styx gc` does that content cleanup by hand:"
+msgstr "`styx gc` выполняет эту очистку контента вручную:"
+
+#: src/operating/cleanup.md:20
+msgid ""
+"It removes old content versions of forks with `prune_content`, the blobs no "
+"version uses any more, and stray files in the blob and pack directories that "
+"the database doesn't know about, for example left over from a crash. `--dry-"
+"run` only counts them. Stop the server before running it without `--dry-run`."
+msgstr ""
+"Команда удаляет старые версии контента у форков с `prune_content`, блобы, "
+"которые больше не нужны ни одной версии, и лишние файлы в каталогах блобов и "
+"пакетов, о которых база не знает, например оставшиеся после сбоя. `--dry-"
+"run` только считает их. Перед запуском без `--dry-run` остановите сервер."
+
+#: src/operating/cleanup.md:22
+msgid "styx verify"
+msgstr "styx verify"
+
+#: src/operating/cleanup.md:28
+msgid ""
+"reads every blob back and checks its hash. It logs the corrupted and missing "
+"ones and exits with an error if there are any. Run it after restoring a "
+"backup or moving the data to another disk."
+msgstr ""
+"читает каждый блоб и проверяет его хеш. Повреждённые и отсутствующие пишет в "
+"лог и завершается с ошибкой, если они есть. Запускайте после восстановления "
+"из бэкапа или переноса данных на другой диск."
+
+#: src/operating/cleanup.md:30
+msgid "Backups"
+msgstr "Бэкапы"
+
+#: src/operating/cleanup.md:32
+msgid ""
+"Everything styx has is in the four `[storage]` paths. They belong together: "
+"back them up at the same time, with styx stopped, or the database may point "
+"at files that aren't in the backup."
+msgstr ""
+"Всё, что есть у styx, лежит в четырёх путях `[storage]`. Они связаны друг с "
+"другом: делайте их бэкап одновременно и с остановленным styx, иначе база "
+"может ссылаться на файлы, которых в бэкапе нет."
+
+#: src/monitoring/logging.md:3
+msgid ""
+"```toml\n"
+"[logging]\n"
+"level = \"info\"\n"
+"\n"
+"[logging.overrides]\n"
+"styx = \"debug\"\n"
+"\n"
+"[logging.console]\n"
+"enabled = true\n"
+"ansi = true\n"
+"format = \"full\"\n"
+"\n"
+"[logging.loki]\n"
+"endpoint = \"http://loki:3100\"\n"
+"labels = { service = \"styx\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[logging]\n"
+"level = \"info\"\n"
+"\n"
+"[logging.overrides]\n"
+"styx = \"debug\"\n"
+"\n"
+"[logging.console]\n"
+"enabled = true\n"
+"ansi = true\n"
+"format = \"full\"\n"
+"\n"
+"[logging.loki]\n"
+"endpoint = \"http://loki:3100\"\n"
+"labels = { service = \"styx\" }\n"
+"```"
+
+#: src/monitoring/logging.md:20
+msgid ""
+"`level` is the default level: `error`, `warn`, `info`, `debug` or `trace`."
+msgstr ""
+"`level` задаёт уровень по умолчанию: `error`, `warn`, `info`, `debug` или "
+"`trace`."
+
+#: src/monitoring/logging.md:21
+msgid ""
+"`overrides` sets the level per target, for example `styx = \"debug\"` for "
+"styx's own messages while libraries stay at `info`."
+msgstr ""
+"`overrides` задаёт уровень для отдельных целей, например `styx = \"debug\"` "
+"для сообщений самого styx, пока библиотеки остаются на `info`."
+
+#: src/monitoring/logging.md:22
+msgid ""
+"`[logging.console]` logs to stdout. `format` is `full`, `compact`, `pretty` "
+"or `json`; `ansi` turns colours on or off."
+msgstr ""
+"`[logging.console]` пишет в stdout. `format` бывает `full`, `compact`, "
+"`pretty` или `json`; `ansi` включает и выключает цвета."
+
+#: src/monitoring/logging.md:23
+msgid ""
+"`[logging.loki]` also sends logs to [Loki](https://grafana.com/oss/loki/), "
+"with `labels` on every stream. Remove the table, or set `enabled = false` in "
+"it, to turn it off."
+msgstr ""
+"`[logging.loki]` дополнительно отправляет логи в [Loki](https://grafana.com/"
+"oss/loki/) с метками `labels` на каждом потоке. Чтобы выключить, удалите "
+"таблицу или задайте в ней `enabled = false`."
+
+#: src/monitoring/logging.md:25
+msgid ""
+"The compose file sets the Loki endpoint through the environment, so logs "
+"reach the Loki next to styx without changes to `styx.toml`."
+msgstr ""
+"Compose-файл задаёт адрес Loki через окружение, так что логи попадают в "
+"соседний Loki без изменений в `styx.toml`."
+
+#: src/monitoring/logging.md:27
+msgid "Commands other than `serve` log to the console only."
+msgstr "Все команды, кроме `serve`, пишут логи только в консоль."
+
+#: src/monitoring/metrics.md:3
+msgid "Styx exports Prometheus metrics at `/metrics`:"
+msgstr "Styx отдаёт метрики Prometheus по адресу `/metrics`:"
+
+#: src/monitoring/metrics.md:5
+msgid ""
+"```toml\n"
+"[metrics]\n"
+"enabled = true\n"
+"bind = \"127.0.0.1:9100\"\n"
+"token = \"a-random-string\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[metrics]\n"
+"enabled = true\n"
+"bind = \"127.0.0.1:9100\"\n"
+"token = \"a-random-string\"\n"
+"```"
+
+#: src/monitoring/metrics.md:12
+msgid ""
+"Without `bind`, `/metrics` is served on the main port next to the API. With "
+"it, styx opens a separate listener just for metrics, which keeps them off a "
+"public port. With `token`, a scrape has to send `Authorization: Bearer "
+"<token>`."
+msgstr ""
+"Без `bind` `/metrics` отдаётся на основном порту рядом с API. С ним styx "
+"открывает отдельный порт только для метрик, что убирает их с публичного "
+"порта. С `token` запрос метрик должен передавать `Authorization: Bearer "
+"<token>`."
+
+#: src/monitoring/metrics.md:14
+msgid "What's exported"
+msgstr "Что экспортируется"
+
+#: src/monitoring/metrics.md:16
+msgid "HTTP:"
+msgstr "HTTP:"
+
+#: src/monitoring/metrics.md:18
+msgid "`styx_http_requests_total{route, method, status}`"
+msgstr "`styx_http_requests_total{route, method, status}`"
+
+#: src/monitoring/metrics.md:19
+msgid "`styx_http_request_duration_seconds{route, method}`, a histogram"
+msgstr "`styx_http_request_duration_seconds{route, method}`, гистограмма"
+
+#: src/monitoring/metrics.md:21
+msgid "Downloads:"
+msgstr "Загрузки:"
+
+#: src/monitoring/metrics.md:23
+msgid "`styx_manifest_requests_total{fork}`: content manifests served"
+msgstr "`styx_manifest_requests_total{fork}`: отданные манифесты контента"
+
+#: src/monitoring/metrics.md:24
+msgid ""
+"`styx_download_requests_total{fork, mode}`, `styx_download_files_total{fork, "
+"mode}`: download requests and the files in them, by mode (`stream`, `pre`, "
+"`plain`)"
+msgstr ""
+"`styx_download_requests_total{fork, mode}`, `styx_download_files_total{fork, "
+"mode}`: запросы загрузки и файлы в них по режимам (`stream`, `pre`, `plain`)"
+
+#: src/monitoring/metrics.md:25
+msgid ""
+"`styx_download_bytes_sent_total{fork, mode}`, "
+"`styx_download_uncompressed_bytes_total{fork, mode}`"
+msgstr ""
+"`styx_download_bytes_sent_total{fork, mode}`, "
+"`styx_download_uncompressed_bytes_total{fork, mode}`"
+
+#: src/monitoring/metrics.md:26
+msgid "`styx_download_pack_bytes_total`: bytes sent from stream packs"
+msgstr "`styx_download_pack_bytes_total`: байты, отданные из stream-пакетов"
+
+#: src/monitoring/metrics.md:27
+msgid "`styx_download_errors_total`"
+msgstr "`styx_download_errors_total`"
+
+#: src/monitoring/metrics.md:28
+msgid "`styx_build_file_downloads_total{fork}`: server build files"
+msgstr "`styx_build_file_downloads_total{fork}`: файлы серверных сборок"
+
+#: src/monitoring/metrics.md:30
+msgid "Content and blobs:"
+msgstr "Контент и блобы:"
+
+#: src/monitoring/metrics.md:32
+msgid "`styx_content_versions{fork}`, `styx_fork_builds{fork}`"
+msgstr "`styx_content_versions{fork}`, `styx_fork_builds{fork}`"
+
+#: src/monitoring/metrics.md:33
+msgid ""
+"`styx_blobs`, `styx_blobs_stored_bytes`, `styx_blobs_uncompressed_bytes`"
+msgstr ""
+"`styx_blobs`, `styx_blobs_stored_bytes`, `styx_blobs_uncompressed_bytes`"
+
+#: src/monitoring/metrics.md:34
+msgid ""
+"`styx_blob_cache_entries`, `styx_blob_cache_bytes`, "
+"`styx_blob_cache_hits_total`, `styx_blob_cache_misses_total`"
+msgstr ""
+"`styx_blob_cache_entries`, `styx_blob_cache_bytes`, "
+"`styx_blob_cache_hits_total`, `styx_blob_cache_misses_total`"
+
+#: src/monitoring/metrics.md:36
+msgid "Ingest and background work:"
+msgstr "Приём и фоновая работа:"
+
+#: src/monitoring/metrics.md:38
+msgid "`styx_ingest_versions_total{fork}`, `styx_ingest_failures_total{fork}`"
+msgstr "`styx_ingest_versions_total{fork}`, `styx_ingest_failures_total{fork}`"
+
+#: src/monitoring/metrics.md:39
+msgid ""
+"`styx_ingest_new_blobs_total{fork}`, `styx_ingest_new_bytes_total{fork}`"
+msgstr ""
+"`styx_ingest_new_blobs_total{fork}`, `styx_ingest_new_bytes_total{fork}`"
+
+#: src/monitoring/metrics.md:40
+msgid "`styx_ingest_duration_seconds{fork}`, a histogram"
+msgstr "`styx_ingest_duration_seconds{fork}`, гистограмма"
+
+#: src/monitoring/metrics.md:41
+msgid "`styx_recompressed_blobs_total`, `styx_stream_packs_built_total{fork}`"
+msgstr "`styx_recompressed_blobs_total`, `styx_stream_packs_built_total{fork}`"
+
+#: src/monitoring/metrics.md:43
+msgid "Publishing and watchdogs:"
+msgstr "Публикация и вочдоги:"
+
+#: src/monitoring/metrics.md:45
+msgid "`styx_publish_total{fork, kind}`, where `kind` is `multi` or `oneshot`"
+msgstr ""
+"`styx_publish_total{fork, kind}`, где `kind` равен `multi` или `oneshot`"
+
+#: src/monitoring/metrics.md:46
+msgid ""
+"`styx_watchdog_notify_total{result}`, where `result` is `ok` or `failed`"
+msgstr ""
+"`styx_watchdog_notify_total{result}`, где `result` равен `ok` или `failed`"
+
+#: src/monitoring/metrics.md:48
+msgid "And `styx_build_info{version}`, always 1."
+msgstr "И `styx_build_info{version}`, всегда 1."
+
+#: src/monitoring/metrics.md:50
+msgid "Grafana"
+msgstr "Grafana"
+
+#: src/monitoring/metrics.md:52
+msgid ""
+"`grafana/dashboards/styx.json` is a dashboard for all of this: builds per "
+"fork, the blob store and its cache, requests and latency by route, download "
+"traffic by mode, 5xx errors, ingest times, watchdog notifications and styx's "
+"logs from Loki. The compose file provisions it together with the Prometheus "
+"and Loki data sources."
+msgstr ""
+"`grafana/dashboards/styx.json` показывает всё это: сборки по форкам, "
+"хранилище блобов и его кеш, запросы и задержки по маршрутам, трафик загрузок "
+"по режимам, ошибки 5xx, время приёма, уведомления вочдогов и логи styx из "
+"Loki. Compose-файл подключает его вместе с источниками данных Prometheus и "
+"Loki."
+
+#: src/monitoring/metrics.md:54
+msgid ""
+"To use it with your own Grafana, import the JSON and pick your Prometheus "
+"and Loki data sources."
+msgstr ""
+"Чтобы использовать его в своей Grafana, импортируйте JSON и выберите свои "
+"источники данных Prometheus и Loki."
+
+#: src/reference/cli.md:7
+msgid ""
+"`--config`, `-c` is the config file, `styx.toml` by default, or "
+"`STYX_CONFIG`. Without a command, styx runs `serve`."
+msgstr ""
+"`--config`, `-c` задаёт файл конфигурации, по умолчанию `styx.toml` или "
+"`STYX_CONFIG`. Без команды styx выполняет `serve`."
+
+#: src/reference/cli.md:9
+msgid "Command"
+msgstr "Команда"
+
+#: src/reference/cli.md:9
+msgid "What it does"
+msgstr "Что делает"
+
+#: src/reference/cli.md:11
+msgid "`serve`"
+msgstr "`serve`"
+
+#: src/reference/cli.md:11
+msgid "Runs the CDN."
+msgstr "Запускает CDN."
+
+#: src/reference/cli.md:12
+msgid "`import [--content-db <path>] [--manifest-db <path>]`"
+msgstr "`import [--content-db <path>] [--manifest-db <path>]`"
+
+#: src/reference/cli.md:12
+msgid ""
+"Imports Robust.Cdn's databases. See [Moving from Robust.Cdn](../getting-"
+"started/migrating.md)."
+msgstr ""
+"Импортирует базы Robust.Cdn. См. [Переезд с Robust.Cdn](../getting-started/"
+"migrating.md)."
+
+#: src/reference/cli.md:13
+msgid "`convert-config <appsettings.json> [-o <styx.toml>]`"
+msgstr "`convert-config <appsettings.json> [-o <styx.toml>]`"
+
+#: src/reference/cli.md:13
+msgid ""
+"Converts Robust.Cdn's config. Prints to stdout without `-o`. Doesn't read `--"
+"config`."
+msgstr ""
+"Конвертирует конфигурацию Robust.Cdn. Без `-o` печатает в stdout. `--config` "
+"не читает."
+
+#: src/reference/cli.md:14
+msgid "`ingest [fork]`"
+msgstr "`ingest [fork]`"
+
+#: src/reference/cli.md:14
+msgid ""
+"Ingests versions found on disk, for one fork or all of them, and prints how "
+"many were new."
+msgstr ""
+"Принимает найденные на диске версии для одного форка или всех и печатает, "
+"сколько было новых."
+
+#: src/reference/cli.md:15
+msgid "`gc [--dry-run]`"
+msgstr "`gc [--dry-run]`"
+
+#: src/reference/cli.md:15
+msgid ""
+"Deletes unused content, blobs and stray files. Stop the server first. See "
+"[Pruning and cleanup](../operating/cleanup.md)."
+msgstr ""
+"Удаляет неиспользуемый контент, блобы и лишние файлы. Сначала остановите "
+"сервер. См. [Очистка старого](../operating/cleanup.md)."
+
+#: src/reference/cli.md:16
+msgid "`verify`"
+msgstr "`verify`"
+
+#: src/reference/cli.md:16
+msgid "Rehashes every blob and fails if any is corrupted."
+msgstr ""
+"Перехеширует каждый блоб и завершается с ошибкой, если какой-то повреждён."
+
+#: src/reference/cli.md:18
+msgid ""
+"`styx --help` and `styx <command> --help` print the same, and `styx --"
+"version` the version."
+msgstr ""
+"`styx --help` и `styx <command> --help` печатают то же самое, а `styx --"
+"version` печатает версию."
+
+#: src/reference/http-api.md:3
+msgid ""
+"The routes are the same as Robust.Cdn's. With `path_base` set, each one also "
+"answers under that prefix. A trailing slash is ignored."
+msgstr ""
+"Маршруты те же, что у Robust.Cdn. Если задан `path_base`, каждый из них "
+"отвечает ещё и под этим префиксом. Завершающий слеш игнорируется."
+
+#: src/reference/http-api.md:5
+msgid "Content"
+msgstr "Контент"
+
+#: src/reference/http-api.md:7
+msgid "Used by the launcher. No authentication, even for private forks."
+msgstr "Используется лаунчером. Без аутентификации, даже для приватных форков."
+
+#: src/reference/http-api.md:9 src/reference/http-api.md:20
+#: src/reference/http-api.md:30 src/reference/http-api.md:42
+msgid "Route"
+msgstr "Маршрут"
+
+#: src/reference/http-api.md:11
+msgid "`GET /fork/{fork}/version/{version}/manifest`"
+msgstr "`GET /fork/{fork}/version/{version}/manifest`"
+
+#: src/reference/http-api.md:11
+msgid "The content manifest. Hash in `X-Manifest-Hash`, zstd when accepted."
+msgstr ""
+"Манифест контента. Хеш в `X-Manifest-Hash`, zstd, если клиент его принимает."
+
+#: src/reference/http-api.md:12
+msgid "`OPTIONS /fork/{fork}/version/{version}/download`"
+msgstr "`OPTIONS /fork/{fork}/version/{version}/download`"
+
+#: src/reference/http-api.md:12
+msgid "Supported download protocol versions."
+msgstr "Поддерживаемые версии протокола загрузки."
+
+#: src/reference/http-api.md:13
+msgid "`POST /fork/{fork}/version/{version}/download`"
+msgstr "`POST /fork/{fork}/version/{version}/download`"
+
+#: src/reference/http-api.md:13
+msgid ""
+"Files by manifest index: the body is little-endian `i32` indexes, `Content-"
+"Type: application/octet-stream`, `X-Robust-Download-Protocol: 1`."
+msgstr ""
+"Файлы по номерам в манифесте: в теле номера `i32` в little-endian, `Content-"
+"Type: application/octet-stream`, `X-Robust-Download-Protocol: 1`."
+
+#: src/reference/http-api.md:14
+msgid ""
+"`GET /version/{version}/manifest`, `OPTIONS`/`POST /version/{version}/"
+"download`"
+msgstr ""
+"`GET /version/{version}/manifest`, `OPTIONS`/`POST /version/{version}/"
+"download`"
+
+#: src/reference/http-api.md:14
+msgid "The same for `cdn.default_fork`, for old launchers."
+msgstr "То же для `cdn.default_fork`, для старых лаунчеров."
+
+#: src/reference/http-api.md:16
+msgid "Builds"
+msgstr "Сборки"
+
+#: src/reference/http-api.md:18
+msgid ""
+"Used by game servers and watchdogs. Private forks need basic auth with one "
+"of their `private_users`."
+msgstr ""
+"Используются игровыми серверами и вочдогами. Приватным форкам нужен basic "
+"auth с одним из их `private_users`."
+
+#: src/reference/http-api.md:22
+msgid "`GET /fork/{fork}/manifest`"
+msgstr "`GET /fork/{fork}/manifest`"
+
+#: src/reference/http-api.md:22
+msgid "The fork manifest JSON, with `ETag`, gzip or brotli when accepted."
+msgstr ""
+"JSON манифеста форка с `ETag`, gzip или brotli, если клиент их принимает."
+
+#: src/reference/http-api.md:23
+msgid "`GET /fork/{fork}/version/{version}/file/{file}`"
+msgstr "`GET /fork/{fork}/version/{version}/file/{file}`"
+
+#: src/reference/http-api.md:23
+msgid "A build zip. Range requests work."
+msgstr "Zip сборки. Range-запросы работают."
+
+#: src/reference/http-api.md:24
+msgid "`GET /fork/{fork}`"
+msgstr "`GET /fork/{fork}`"
+
+#: src/reference/http-api.md:24
+msgid "The builds page."
+msgstr "Страница сборок."
+
+#: src/reference/http-api.md:28
+msgid ""
+"Need `Authorization: Bearer <update_token>`. See [Publishing builds](../"
+"operating/publishing.md)."
+msgstr ""
+"Нужен `Authorization: Bearer <update_token>`. См. [Публикация сборок](../"
+"operating/publishing.md)."
+
+#: src/reference/http-api.md:32
+msgid "`POST /fork/{fork}/publish/start`"
+msgstr "`POST /fork/{fork}/publish/start`"
+
+#: src/reference/http-api.md:32
+msgid ""
+"Starts a publish. JSON with `version`, `engineVersion` and optional source "
+"fields."
+msgstr ""
+"Начинает публикацию. JSON с `version`, `engineVersion` и необязательными "
+"полями об исходниках."
+
+#: src/reference/http-api.md:33
+msgid "`POST /fork/{fork}/publish/file`"
+msgstr "`POST /fork/{fork}/publish/file`"
+
+#: src/reference/http-api.md:33
+msgid ""
+"Uploads one file. Headers `Robust-Cdn-Publish-File` and `Robust-Cdn-Publish-"
+"Version`."
+msgstr ""
+"Загружает один файл. Заголовки `Robust-Cdn-Publish-File` и `Robust-Cdn-"
+"Publish-Version`."
+
+#: src/reference/http-api.md:34
+msgid "`POST /fork/{fork}/publish/finish`"
+msgstr "`POST /fork/{fork}/publish/finish`"
+
+#: src/reference/http-api.md:34
+msgid "Finishes it. JSON with `version`."
+msgstr "Завершает её. JSON с `version`."
+
+#: src/reference/http-api.md:35
+msgid "`POST /fork/{fork}/publish`"
+msgstr "`POST /fork/{fork}/publish`"
+
+#: src/reference/http-api.md:35
+msgid "One-shot publish of a zip of artifacts from `archive`, a URL."
+msgstr "Публикация одним запросом: zip с артефактами по URL из `archive`."
+
+#: src/reference/http-api.md:36
+msgid "`POST /fork/{fork}/control/update`"
+msgstr "`POST /fork/{fork}/control/update`"
+
+#: src/reference/http-api.md:36
+msgid "Ingests versions found on disk. Answers `202` at once."
+msgstr "Принимает найденные на диске версии. Сразу отвечает `202`."
+
+#: src/reference/http-api.md:38
+msgid ""
+"Successful publish requests answer `204`. A version that already exists is a "
+"`409`, a missing or wrong token a `401`."
+msgstr ""
+"Успешные запросы публикации отвечают `204`. На уже существующую версию "
+"придёт `409`, на отсутствующий или неверный токен `401`."
+
+#: src/reference/http-api.md:40
+msgid "Service"
+msgstr "Служебные"
+
+#: src/reference/http-api.md:44
+msgid "`GET /health`"
+msgstr "`GET /health`"
+
+#: src/reference/http-api.md:44
+msgid "`ok`, for health checks."
+msgstr "`ok`, для health check."
+
+#: src/reference/http-api.md:45
+msgid "`GET /control/status`"
+msgstr "`GET /control/status`"
+
+#: src/reference/http-api.md:45
+msgid ""
+"`{\"status\": \"OK\", \"version\": ..., \"contentVersions\": ...}`, or a "
+"`500` when the database doesn't answer."
+msgstr ""
+"`{\"status\": \"OK\", \"version\": ..., \"contentVersions\": ...}` или "
+"`500`, если база не отвечает."
+
+#: src/reference/http-api.md:46
+msgid "`GET /metrics`"
+msgstr "`GET /metrics`"
+
+#: src/reference/http-api.md:46
+msgid ""
+"Prometheus metrics, unless `metrics.bind` moves them to their own listener. "
+"See [Metrics and Grafana](../monitoring/metrics.md)."
+msgstr ""
+"Метрики Prometheus, если `metrics.bind` не вынес их на отдельный порт. См. "
+"[Метрики и Grafana](../monitoring/metrics.md)."
+
+#: src/reference/config.md:3
+msgid ""
+"Keys without a default are required. Every key can also be set from the "
+"environment, see [Configuration](../configuration/overview.md#environment-"
+"variables)."
+msgstr ""
+"Ключи без значения по умолчанию обязательны. Любой ключ можно задать и через "
+"окружение, см. [Конфигурация](../configuration/overview.md#переменные-"
+"окружения)."
+
+#: src/reference/config.md:5
+msgid "Top level"
+msgstr "Верхний уровень"
+
+#: src/reference/config.md:7 src/reference/config.md:15
+#: src/reference/config.md:24 src/reference/config.md:51
+#: src/reference/config.md:58 src/reference/config.md:71
+#: src/reference/config.md:79
+msgid "Key"
+msgstr "Ключ"
+
+#: src/reference/config.md:7 src/reference/config.md:15
+#: src/reference/config.md:24 src/reference/config.md:51
+#: src/reference/config.md:58 src/reference/config.md:71
+#: src/reference/config.md:79
+msgid "Default"
+msgstr "По умолчанию"
+
+#: src/reference/config.md:7 src/reference/config.md:15
+#: src/reference/config.md:24 src/reference/config.md:51
+#: src/reference/config.md:58 src/reference/config.md:71
+#: src/reference/config.md:79
+msgid "Meaning"
+msgstr "Значение"
+
+#: src/reference/config.md:9 src/reference/config.md:74
+msgid "`bind`"
+msgstr "`bind`"
+
+#: src/reference/config.md:9
+msgid "`\"0.0.0.0:8080\"`"
+msgstr "`\"0.0.0.0:8080\"`"
+
+#: src/reference/config.md:9
+msgid "Address to listen on."
+msgstr "Адрес, который слушает styx."
+
+#: src/reference/config.md:10
+msgid "`base_url`"
+msgstr "`base_url`"
+
+#: src/reference/config.md:10 src/reference/config.md:11
+#: src/reference/config.md:26 src/reference/config.md:74
+#: src/reference/config.md:75 src/reference/config.md:81
+#: src/reference/config.md:90 src/reference/config.md:91
+msgid "none"
+msgstr "нет"
+
+#: src/reference/config.md:10
+msgid "Public URL of styx, ending with `/`. Needed for publishing."
+msgstr "Публичный URL styx, заканчивается на `/`. Нужен для публикации."
+
+#: src/reference/config.md:11
+msgid "`path_base`"
+msgstr "`path_base`"
+
+#: src/reference/config.md:11
+msgid "Path prefix behind a proxy, starting with `/` and not ending with one."
+msgstr "Префикс пути за прокси: начинается с `/` и не заканчивается им."
+
+#: src/reference/config.md:13
+msgid "`[storage]`"
+msgstr "`[storage]`"
+
+#: src/reference/config.md:17
+msgid "`database`"
+msgstr "`database`"
+
+#: src/reference/config.md:17
+msgid "`\"data/styx.db\"`"
+msgstr "`\"data/styx.db\"`"
+
+#: src/reference/config.md:17
+msgid "SQLite database."
+msgstr "База SQLite."
+
+#: src/reference/config.md:18
+msgid "`blobs`"
+msgstr "`blobs`"
+
+#: src/reference/config.md:18
+msgid "`\"data/blobs\"`"
+msgstr "`\"data/blobs\"`"
+
+#: src/reference/config.md:18
+msgid "Content blobs."
+msgstr "Блобы контента."
+
+#: src/reference/config.md:19
+msgid "`builds`"
+msgstr "`builds`"
+
+#: src/reference/config.md:19
+msgid "`\"data/builds\"`"
+msgstr "`\"data/builds\"`"
+
+#: src/reference/config.md:19
+msgid ""
+"Published builds, `<fork>/<version>/<file>`. The same layout as Robust.Cdn's "
+"`FileDiskPath`."
+msgstr ""
+"Опубликованные сборки, `<fork>/<version>/<file>`. Та же структура, что у "
+"`FileDiskPath` в Robust.Cdn."
+
+#: src/reference/config.md:20
+msgid "`packs`"
+msgstr "`packs`"
+
+#: src/reference/config.md:20
+msgid "`\"data/packs\"`"
+msgstr "`\"data/packs\"`"
+
+#: src/reference/config.md:20
+msgid "Stream packs."
+msgstr "Stream-пакеты."
+
+#: src/reference/config.md:22
+msgid "`[cdn]`"
+msgstr "`[cdn]`"
+
+#: src/reference/config.md:26
+msgid "`default_fork`"
+msgstr "`default_fork`"
+
+#: src/reference/config.md:26
+msgid "Fork served by the `/version/...` routes."
+msgstr "Форк, который отдают маршруты `/version/...`."
+
+#: src/reference/config.md:27
+msgid "`blob_cache_mb`"
+msgstr "`blob_cache_mb`"
+
+#: src/reference/config.md:27
+msgid "`512`"
+msgstr "`512`"
+
+#: src/reference/config.md:27
+msgid "Memory for cached blobs."
+msgstr "Память под кеш блобов."
+
+#: src/reference/config.md:28
+msgid "`version_cache_mb`"
+msgstr "`version_cache_mb`"
+
+#: src/reference/config.md:28
+msgid "`64`"
+msgstr "`64`"
+
+#: src/reference/config.md:28
+msgid "Memory for cached download indexes."
+msgstr "Память под кеш индексов загрузки."
+
+#: src/reference/config.md:29
+msgid "`ingest_threads`"
+msgstr "`ingest_threads`"
+
+#: src/reference/config.md:29 src/reference/config.md:30
+msgid "`0`"
+msgstr "`0`"
+
+#: src/reference/config.md:29
+msgid "Ingest threads, 0 for all cores."
+msgstr "Потоки приёма, 0 значит все ядра."
+
+#: src/reference/config.md:30
+msgid "`background_threads`"
+msgstr "`background_threads`"
+
+#: src/reference/config.md:30
+msgid "Threads for background work, 0 for half the cores."
+msgstr "Потоки фоновой работы, 0 значит половина ядер."
+
+#: src/reference/config.md:31
+msgid "`blob_compress`"
+msgstr "`blob_compress`"
+
+#: src/reference/config.md:31 src/reference/config.md:34
+#: src/reference/config.md:39 src/reference/config.md:41
+#: src/reference/config.md:62 src/reference/config.md:63
+#: src/reference/config.md:65 src/reference/config.md:73
+msgid "`true`"
+msgstr "`true`"
+
+#: src/reference/config.md:31
+msgid "Store blobs zstd compressed."
+msgstr "Хранить блобы сжатыми zstd."
+
+#: src/reference/config.md:32
+msgid "`blob_compress_level`"
+msgstr "`blob_compress_level`"
+
+#: src/reference/config.md:32 src/reference/config.md:36
+msgid "`18`"
+msgstr "`18`"
+
+#: src/reference/config.md:32
+msgid "Final level of stored blobs."
+msgstr "Итоговый уровень сжатия хранимых блобов."
+
+#: src/reference/config.md:33
+msgid "`blob_compress_savings_threshold`"
+msgstr "`blob_compress_savings_threshold`"
+
+#: src/reference/config.md:33
+msgid "`10`"
+msgstr "`10`"
+
+#: src/reference/config.md:33
+msgid "Bytes a compressed blob has to save to be stored compressed."
+msgstr "Сколько байт должен сэкономить сжатый блоб, чтобы храниться сжатым."
+
+#: src/reference/config.md:34
+msgid "`fast_ingest`"
+msgstr "`fast_ingest`"
+
+#: src/reference/config.md:34
+msgid "Compress new blobs fast, recompress them in the background."
+msgstr "Сжимать новые блобы быстро и пересжимать в фоне."
+
+#: src/reference/config.md:35
+msgid "`fast_ingest_level`"
+msgstr "`fast_ingest_level`"
+
+#: src/reference/config.md:35
+msgid "`3`"
+msgstr "`3`"
+
+#: src/reference/config.md:35
+msgid "Level for new blobs with `fast_ingest`."
+msgstr "Уровень для новых блобов при `fast_ingest`."
+
+#: src/reference/config.md:36
+msgid "`manifest_compress_level`"
+msgstr "`manifest_compress_level`"
+
+#: src/reference/config.md:36
+msgid "Level of stored content manifests."
+msgstr "Уровень сжатия хранимых манифестов контента."
+
+#: src/reference/config.md:37
+msgid "`stream_compress`"
+msgstr "`stream_compress`"
+
+#: src/reference/config.md:37 src/reference/config.md:45
+#: src/reference/config.md:84 src/reference/config.md:88
+msgid "`false`"
+msgstr "`false`"
+
+#: src/reference/config.md:37
+msgid "Send downloads as one zstd stream."
+msgstr "Отдавать загрузки одним потоком zstd."
+
+#: src/reference/config.md:38
+msgid "`stream_compress_level`"
+msgstr "`stream_compress_level`"
+
+#: src/reference/config.md:38
+msgid "`5`"
+msgstr "`5`"
+
+#: src/reference/config.md:38
+msgid "Level of live stream compression."
+msgstr "Уровень потокового сжатия на лету."
+
+#: src/reference/config.md:39
+msgid "`send_pre_compressed`"
+msgstr "`send_pre_compressed`"
+
+#: src/reference/config.md:39
+msgid "Send stored blobs as they are."
+msgstr "Отдавать хранимые блобы как есть."
+
+#: src/reference/config.md:40
+msgid "`auto_stream_compress_ratio`"
+msgstr "`auto_stream_compress_ratio`"
+
+#: src/reference/config.md:40
+msgid "`0.5`"
+msgstr "`0.5`"
+
+#: src/reference/config.md:40
+msgid ""
+"Above 0, choose stream or pre-compressed per request by the share of files "
+"asked for."
+msgstr ""
+"Если больше 0, выбирать поток или уже сжатые блобы для каждого запроса по "
+"доле запрошенных файлов."
+
+#: src/reference/config.md:41
+msgid "`stream_packs`"
+msgstr "`stream_packs`"
+
+#: src/reference/config.md:41
+msgid "Precompress full downloads of the latest versions."
+msgstr "Заранее сжимать полные загрузки последних версий."
+
+#: src/reference/config.md:42
+msgid "`stream_pack_level`"
+msgstr "`stream_pack_level`"
+
+#: src/reference/config.md:42
+msgid "`19`"
+msgstr "`19`"
+
+#: src/reference/config.md:42
+msgid "Level of stream packs."
+msgstr "Уровень сжатия stream-пакетов."
+
+#: src/reference/config.md:43
+msgid "`stream_pack_chunk_kb`"
+msgstr "`stream_pack_chunk_kb`"
+
+#: src/reference/config.md:43
+msgid "`1024`"
+msgstr "`1024`"
+
+#: src/reference/config.md:43
+msgid "Size of the frames in a stream pack."
+msgstr "Размер фреймов в stream-пакете."
+
+#: src/reference/config.md:44
+msgid "`stream_pack_versions`"
+msgstr "`stream_pack_versions`"
+
+#: src/reference/config.md:44
+msgid "`2`"
+msgstr "`2`"
+
+#: src/reference/config.md:44
+msgid "How many latest versions per fork get packs."
+msgstr "Для скольких последних версий каждого форка делаются пакеты."
+
+#: src/reference/config.md:45
+msgid "`log_requests`"
+msgstr "`log_requests`"
+
+#: src/reference/config.md:45
+msgid "Log every download request."
+msgstr "Писать в лог каждый запрос загрузки."
+
+#: src/reference/config.md:47
+msgid ""
+"[Tuning](../configuration/tuning.md) and [How downloads are served](../"
+"operating/downloads.md) explain them."
+msgstr ""
+"Подробнее в разделах [Тонкая настройка](../configuration/tuning.md) и [Как "
+"отдаются загрузки](../operating/downloads.md)."
+
+#: src/reference/config.md:49
+msgid "`[publish]`"
+msgstr "`[publish]`"
+
+#: src/reference/config.md:53
+msgid "`in_progress_timeout_minutes`"
+msgstr "`in_progress_timeout_minutes`"
+
+#: src/reference/config.md:53
+msgid "`60`"
+msgstr "`60`"
+
+#: src/reference/config.md:53
+msgid "Unfinished publishes older than this are deleted."
+msgstr "Незавершённые публикации старше этого удаляются."
+
+#: src/reference/config.md:54
+msgid "`max_file_size_mb`"
+msgstr "`max_file_size_mb`"
+
+#: src/reference/config.md:54
+msgid "`2048`"
+msgstr "`2048`"
+
+#: src/reference/config.md:54
+msgid "Largest file a publish can upload."
+msgstr "Самый большой файл, который можно загрузить при публикации."
+
+#: src/reference/config.md:56
+msgid "`[logging]`"
+msgstr "`[logging]`"
+
+#: src/reference/config.md:60
+msgid "`level`"
+msgstr "`level`"
+
+#: src/reference/config.md:60
+msgid "`\"info\"`"
+msgstr "`\"info\"`"
+
+#: src/reference/config.md:60
+msgid "Default level."
+msgstr "Уровень по умолчанию."
+
+#: src/reference/config.md:61
+msgid "`overrides`"
+msgstr "`overrides`"
+
+#: src/reference/config.md:61 src/reference/config.md:67
+#: src/reference/config.md:85
+msgid "`{}`"
+msgstr "`{}`"
+
+#: src/reference/config.md:61
+msgid "Level per target."
+msgstr "Уровень для отдельных целей."
+
+#: src/reference/config.md:62
+msgid "`console.enabled`"
+msgstr "`console.enabled`"
+
+#: src/reference/config.md:62
+msgid "Log to stdout."
+msgstr "Писать в stdout."
+
+#: src/reference/config.md:63
+msgid "`console.ansi`"
+msgstr "`console.ansi`"
+
+#: src/reference/config.md:63
+msgid "Colours."
+msgstr "Цвета."
+
+#: src/reference/config.md:64
+msgid "`console.format`"
+msgstr "`console.format`"
+
+#: src/reference/config.md:64
+msgid "`\"full\"`"
+msgstr "`\"full\"`"
+
+#: src/reference/config.md:64
+msgid "`full`, `compact`, `pretty` or `json`."
+msgstr "`full`, `compact`, `pretty` или `json`."
+
+#: src/reference/config.md:65
+msgid "`loki.enabled`"
+msgstr "`loki.enabled`"
+
+#: src/reference/config.md:65
+msgid "Send logs to Loki. Only when the `[logging.loki]` table exists."
+msgstr "Отправлять логи в Loki. Только если есть таблица `[logging.loki]`."
+
+#: src/reference/config.md:66
+msgid "`loki.endpoint`"
+msgstr "`loki.endpoint`"
+
+#: src/reference/config.md:66
+msgid "Loki's URL."
+msgstr "URL Loki."
+
+#: src/reference/config.md:67
+msgid "`loki.labels`"
+msgstr "`loki.labels`"
+
+#: src/reference/config.md:67
+msgid "Labels for every stream."
+msgstr "Метки для каждого потока."
+
+#: src/reference/config.md:69
+msgid "`[metrics]`"
+msgstr "`[metrics]`"
+
+#: src/reference/config.md:73
+msgid "`enabled`"
+msgstr "`enabled`"
+
+#: src/reference/config.md:73
+msgid "Export metrics."
+msgstr "Экспортировать метрики."
+
+#: src/reference/config.md:74
+msgid "Separate listener for `/metrics`."
+msgstr "Отдельный порт для `/metrics`."
+
+#: src/reference/config.md:75
+msgid "`token`"
+msgstr "`token`"
+
+#: src/reference/config.md:75
+msgid "Bearer token a scrape has to send."
+msgstr "Bearer-токен, который должен передать сборщик метрик."
+
+#: src/reference/config.md:77
+msgid "`[forks.<name>]`"
+msgstr "`[forks.<name>]`"
+
+#: src/reference/config.md:81
+msgid "`update_token`"
+msgstr "`update_token`"
+
+#: src/reference/config.md:81
+msgid "Bearer token for publishing. Without one the fork accepts no publishes."
+msgstr "Bearer-токен для публикации. Без него форк не принимает публикации."
+
+#: src/reference/config.md:82
+msgid "`client_zip_name`"
+msgstr "`client_zip_name`"
+
+#: src/reference/config.md:82
+msgid "`\"SS14.Client\"`"
+msgstr "`\"SS14.Client\"`"
+
+#: src/reference/config.md:82
+msgid "Name of the client zip, without `.zip`."
+msgstr "Имя клиентского zip без `.zip`."
+
+#: src/reference/config.md:83
+msgid "`server_zip_name`"
+msgstr "`server_zip_name`"
+
+#: src/reference/config.md:83
+msgid "`\"SS14.Server_\"`"
+msgstr "`\"SS14.Server_\"`"
+
+#: src/reference/config.md:83
+msgid "Prefix of the server zips, followed by the platform."
+msgstr "Префикс серверных zip, за которым идёт платформа."
+
+#: src/reference/config.md:84
+msgid "`private`"
+msgstr "`private`"
+
+#: src/reference/config.md:84
+msgid "Require basic auth for the manifest, build files and builds page."
+msgstr "Требовать basic auth для манифеста, файлов сборок и страницы сборок."
+
+#: src/reference/config.md:85
+msgid "`private_users`"
+msgstr "`private_users`"
+
+#: src/reference/config.md:85
+msgid "Table of user = password for a private fork."
+msgstr "Таблица пользователь = пароль для приватного форка."
+
+#: src/reference/config.md:86
+msgid "`prune_builds_days`"
+msgstr "`prune_builds_days`"
+
+#: src/reference/config.md:86
+msgid "`90`"
+msgstr "`90`"
+
+#: src/reference/config.md:86
+msgid "Builds older than this are deleted. 0 keeps everything."
+msgstr "Сборки старше этого удаляются. 0 хранит всё."
+
+#: src/reference/config.md:87
+msgid "`prune_keep_latest`"
+msgstr "`prune_keep_latest`"
+
+#: src/reference/config.md:87
+msgid "`1`"
+msgstr "`1`"
+
+#: src/reference/config.md:87
+msgid "Newest builds kept regardless of age."
+msgstr "Сколько последних сборок хранится независимо от возраста."
+
+#: src/reference/config.md:88
+msgid "`prune_content`"
+msgstr "`prune_content`"
+
+#: src/reference/config.md:88
+msgid "Also delete old client content."
+msgstr "Удалять и старый клиентский контент."
+
+#: src/reference/config.md:89
+msgid "`display_name`"
+msgstr "`display_name`"
+
+#: src/reference/config.md:89
+msgid "the fork's name"
+msgstr "имя форка"
+
+#: src/reference/config.md:89
+msgid "Title of the builds page."
+msgstr "Заголовок страницы сборок."
+
+#: src/reference/config.md:90
+msgid "`builds_page_link`"
+msgstr "`builds_page_link`"
+
+#: src/reference/config.md:90
+msgid "Link shown on the builds page."
+msgstr "Ссылка на странице сборок."
+
+#: src/reference/config.md:91
+msgid "`builds_page_link_text`"
+msgstr "`builds_page_link_text`"
+
+#: src/reference/config.md:91
+msgid "Text of that link."
+msgstr "Текст этой ссылки."
+
+#: src/reference/config.md:92
+msgid "`notify_watchdogs`"
+msgstr "`notify_watchdogs`"
+
+#: src/reference/config.md:92
+msgid "`[]`"
+msgstr "`[]`"
+
+#: src/reference/config.md:92
+msgid ""
+"Watchdogs to notify of new builds: `watchdog_url`, `instance`, `api_token`."
+msgstr ""
+"Вочдоги, которым сообщать о новых сборках: `watchdog_url`, `instance`, "
+"`api_token`."
+
+#: src/appendix/robust-cdn.md:3
+msgid ""
+"Styx speaks the same protocol, so clients can't tell the two apart. Inside, "
+"it's built differently, and it fixes bugs that Robust.Cdn has."
+msgstr ""
+"Styx говорит на том же протоколе, так что клиенты их не различают. Внутри он "
+"устроен иначе и исправляет баги Robust.Cdn."
+
+#: src/appendix/robust-cdn.md:5
+msgid "Inside"
+msgstr "Внутри"
+
+#: src/appendix/robust-cdn.md:7
+msgid ""
+"Blobs are files on disk (`blobs/ab/cd/<hash>`), and SQLite only keeps the "
+"metadata, in one database instead of two."
+msgstr ""
+"Блобы лежат файлами на диске (`blobs/ab/cd/<hash>`), а SQLite хранит только "
+"метаданные, в одной базе вместо двух."
+
+#: src/appendix/robust-cdn.md:8
+msgid "The per-version download index and popular blobs are cached in memory."
+msgstr ""
+"Индекс загрузки для каждой версии и популярные блобы кешируются в памяти."
+
+#: src/appendix/robust-cdn.md:9
+msgid ""
+"Downloads are streamed in batches, with the CPU work on a separate thread "
+"pool, pipelined with the network."
+msgstr ""
+"Загрузки отдаются потоком, пачками; работа процессора идёт в отдельном пуле "
+"потоков параллельно с сетью."
+
+#: src/appendix/robust-cdn.md:10
+msgid "`Content-Length` is sent when the size is known."
+msgstr "`Content-Length` отправляется, когда размер известен."
+
+#: src/appendix/robust-cdn.md:11
+msgid ""
+"Ingest hashes and compresses files in parallel, and reuses the hashes it "
+"computed while the zip was being published."
+msgstr ""
+"Приём хеширует и сжимает файлы параллельно и переиспользует хеши, "
+"посчитанные, пока zip публиковался."
+
+#: src/appendix/robust-cdn.md:12
+msgid ""
+"New blobs are compressed fast and recompressed in the background, so a "
+"version is available within a second. See [Tuning](../configuration/"
+"tuning.md)."
+msgstr ""
+"Новые блобы сжимаются быстро и пересжимаются в фоне, поэтому версия доступна "
+"через секунду. См. [Тонкая настройка](../configuration/tuning.md)."
+
+#: src/appendix/robust-cdn.md:13
+msgid ""
+"Full downloads of the latest versions are served from precompressed stream "
+"packs. See [How downloads are served](../operating/downloads.md#stream-"
+"packs)."
+msgstr ""
+"Полные загрузки последних версий отдаются из заранее сжатых stream-пакетов. "
+"См. [Как отдаются загрузки](../operating/downloads.md#stream-пакеты)."
+
+#: src/appendix/robust-cdn.md:14
+msgid ""
+"The fork manifest is kept in memory and served with an `ETag` and gzip or "
+"brotli."
+msgstr ""
+"Манифест форка хранится в памяти и отдаётся с `ETag` и сжатием gzip или "
+"brotli."
+
+#: src/appendix/robust-cdn.md:15
+msgid "Build files support range requests."
+msgstr "Файлы сборок поддерживают range-запросы."
+
+#: src/appendix/robust-cdn.md:17
+msgid "Bugs fixed"
+msgstr "Исправленные баги"
+
+#: src/appendix/robust-cdn.md:19
+msgid ""
+"Version and file names were checked with a regex that wasn't anchored, so "
+"`../x` passed, which allowed path traversal through `publish/file`."
+msgstr ""
+"Имена версий и файлов проверялись регулярным выражением без якорей, поэтому "
+"`../x` проходило, и через `publish/file` можно было выйти за пределы "
+"каталога."
+
+#: src/appendix/robust-cdn.md:20
+msgid "A fork without an `UpdateToken` accepted `Bearer ` with an empty token."
+msgstr "Форк без `UpdateToken` принимал `Bearer ` с пустым токеном."
+
+#: src/appendix/robust-cdn.md:21
+msgid ""
+"Ingest looked up versions without their fork, so a version name used in two "
+"forks was only ever ingested in one of them."
+msgstr ""
+"Приём искал версии без учёта форка, поэтому одинаковое имя версии в двух "
+"форках принималось только в одном из них."
+
+#: src/appendix/robust-cdn.md:22
+msgid ""
+"Pruning deleted every build older than N days, the latest one included. Styx "
+"keeps `prune_keep_latest` builds."
+msgstr ""
+"Очистка удаляла все сборки старше N дней, включая последнюю. Styx оставляет "
+"`prune_keep_latest` сборок."
+
+#: src/appendix/robust-cdn.md:23
+msgid ""
+"Client content was never deleted. Styx has `prune_content` and `styx gc` for "
+"that."
+msgstr ""
+"Клиентский контент никогда не удалялся. В styx для этого есть "
+"`prune_content` и `styx gc`."
+
+#: src/appendix/robust-cdn.md:24
+msgid ""
+"An interrupted `publish/file` left a partial file behind, and every retry "
+"got a `409`."
+msgstr ""
+"Прерванный `publish/file` оставлял недописанный файл, и каждая повторная "
+"попытка получала `409`."
+
+#: src/appendix/robust-cdn.md:25
+msgid "One broken zip stopped the ingest of all versions after it."
+msgstr "Один битый zip останавливал приём всех версий после него."
+
+#: src/appendix/robust-cdn.md:26
+msgid ""
+"`GET .../manifest` answered with a `500` under concurrent requests: "
+"Robust.Cdn's `GetManifest` opens a transaction it never closes, and the "
+"pooled connection goes back dirty."
+msgstr ""
+"`GET .../manifest` отвечал `500` при параллельных запросах: `GetManifest` в "
+"Robust.Cdn открывает транзакцию и не закрывает её, и соединение возвращается "
+"в пул грязным."
+
+#: src/appendix/robust-cdn.md:28
+msgid "Not carried over"
+msgstr "Что не перенесено"
+
+#: src/appendix/robust-cdn.md:30
+msgid ""
+"Configuration from environment variables in the C# image's format "
+"(`Manifest__Forks__...`). Styx has its own `STYX_*` variables."
+msgstr ""
+"Конфигурация из переменных окружения в формате образа C# "
+"(`Manifest__Forks__...`). У styx свои переменные `STYX_*`."
+
+#: src/appendix/robust-cdn.md:31
+msgid "Windows. Styx is built and tested on Linux."
+msgstr "Windows. Styx собирается и тестируется на Linux."
+
+#: src/appendix/benchmarks.md:3
+msgid ""
+"Measured with a real `SS14.Client.zip` (8211 files, 385 MB), both on the "
+"same machine (20 threads, tmpfs): Robust.Cdn master on .NET 9 against a "
+"release build of styx. The load comes from `examples/loadgen.rs`."
+msgstr ""
+"Замеры на настоящем `SS14.Client.zip` (8211 файлов, 385 МБ), оба на одной "
+"машине (20 потоков, tmpfs): Robust.Cdn из master на .NET 9 против релизной "
+"сборки styx. Нагрузку создаёт `examples/loadgen.rs`."
+
+#: src/appendix/benchmarks.md:5
+msgid "Robust.Cdn"
+msgstr "Robust.Cdn"
+
+#: src/appendix/benchmarks.md:5
+msgid "styx"
+msgstr "styx"
+
+#: src/appendix/benchmarks.md:7
+msgid "publish → version available"
+msgstr "публикация → версия доступна"
+
+#: src/appendix/benchmarks.md:7
+msgid "33.2 s"
+msgstr "33,2 с"
+
+#: src/appendix/benchmarks.md:7
+msgid "0.64 s"
+msgstr "0,64 с"
+
+#: src/appendix/benchmarks.md:7
+msgid "52x"
+msgstr "52x"
+
+#: src/appendix/benchmarks.md:8
+msgid "ingest, unchanged next version"
+msgstr "приём, следующая версия без изменений"
+
+#: src/appendix/benchmarks.md:8
+msgid "1.19 s"
+msgstr "1,19 с"
+
+#: src/appendix/benchmarks.md:8
+msgid "0.46 s (0.09 s after publish)"
+msgstr "0,46 с (0,09 с после публикации)"
+
+#: src/appendix/benchmarks.md:8
+msgid "2.6x / 13x"
+msgstr "2.6x / 13x"
+
+#: src/appendix/benchmarks.md:9
+msgid "`GET .../manifest`, 64 connections"
+msgstr "`GET .../manifest`, 64 соединения"
+
+#: src/appendix/benchmarks.md:9
+msgid "14 662 rps, **1.2% 500s**"
+msgstr "14 662 rps, **1,2% ответов 500**"
+
+#: src/appendix/benchmarks.md:9
+msgid "37 135 rps, 0 errors"
+msgstr "37 135 rps, 0 ошибок"
+
+#: src/appendix/benchmarks.md:9
+msgid "2.5x"
+msgstr "2.5x"
+
+#: src/appendix/benchmarks.md:10
+msgid "partial update (300 random files), 32 connections"
+msgstr "частичное обновление (300 случайных файлов), 32 соединения"
+
+#: src/appendix/benchmarks.md:10
+msgid "647 rps, p99 138 ms"
+msgstr "647 rps, p99 138 мс"
+
+#: src/appendix/benchmarks.md:10
+msgid "1 083 rps, p99 82 ms"
+msgstr "1 083 rps, p99 82 мс"
+
+#: src/appendix/benchmarks.md:10
+msgid "1.7x"
+msgstr "1.7x"
+
+#: src/appendix/benchmarks.md:11
+msgid "full download (stream zstd), 8 connections"
+msgstr "полная загрузка (потоковый zstd), 8 соединений"
+
+#: src/appendix/benchmarks.md:11
+msgid "820 MiB/s, p50 3.1 s"
+msgstr "820 МиБ/с, p50 3,1 с"
+
+#: src/appendix/benchmarks.md:11
+msgid "8 231 MiB/s, p50 0.30 s"
+msgstr "8 231 МиБ/с, p50 0,30 с"
+
+#: src/appendix/benchmarks.md:11
+msgid "10x"
+msgstr "10x"
+
+#: src/appendix/benchmarks.md:13
+msgid ""
+"Full downloads come from stream packs. Without them styx does 1 055 MiB/s "
+"there. The 500s are the Robust.Cdn bug described in [Differences from "
+"Robust.Cdn](robust-cdn.md#bugs-fixed)."
+msgstr ""
+"Полные загрузки идут из stream-пакетов. Без них styx выдаёт здесь 1 055 МиБ/"
+"с. Ответы 500 вызваны багом Robust.Cdn, описанным в разделе [Отличия от "
+"Robust.Cdn](robust-cdn.md#исправленные-баги)."
+
+#: src/appendix/benchmarks.md:15
+msgid "Reproducing"
+msgstr "Как воспроизвести"
+
+#: src/appendix/benchmarks.md:20
+msgid "SS14.Client.zip"
+msgstr "SS14.Client.zip"

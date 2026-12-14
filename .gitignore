@@ -6,3 +6,4 @@ blobs/
 /styx.toml
 __pycache__/
 /docs/book
+/docs/po/messages.pot
