@@ -139,15 +139,37 @@ async fn flush_blobs(
     if batch.is_empty() {
         return Ok(());
     }
-    let rows = std::mem::take(batch);
+    let mut rows = std::mem::take(batch);
+    let mut known = HashMap::new();
+    for chunk in rows.chunks(900) {
+        let mut q = QueryBuilder::<Sqlite>::new("SELECT hash, id FROM content WHERE hash IN (");
+        let mut sep = q.separated(", ");
+        for (_, hash, ..) in chunk {
+            sep.push_bind(hash);
+        }
+        q.push(")");
+        known.extend(
+            q.build_query_as::<(Vec<u8>, i64)>()
+                .fetch_all(&app.db)
+                .await?,
+        );
+    }
+    // a blob styx already has may be stored differently, maybe recompressed
+    // into another variant: keep it as it is
+    rows.retain(|(old, hash, ..)| match known.get(hash) {
+        Some(&id) => {
+            ids.insert(*old, id);
+            false
+        }
+        None => true,
+    });
+
     let (blobs, pool) = (app.blobs.clone(), app.pool.clone());
     let rows = tokio::task::spawn_blocking(move || {
         pool.install(|| {
             rows.par_iter().try_for_each(|(_, hash, _, _, data)| {
                 let h = Hash::try_from(hash.as_slice()).context("bad hash")?;
-                if !blobs.exists(&h, 0) {
-                    blobs.write(&h, 0, data)?;
-                }
+                blobs.write(&h, 0, data)?;
                 anyhow::Ok(())
             })
         })?;
@@ -158,8 +180,7 @@ async fn flush_blobs(
     let mut tx = app.db.begin().await?;
     for (old, hash, size, comp, data) in &rows {
         let id: i64 = sqlx::query_scalar(
-            "INSERT INTO content (hash, size, compression, stored_size) VALUES (?, ?, ?, ?) \
-             ON CONFLICT (hash) DO UPDATE SET variant = 0 RETURNING id",
+            "INSERT INTO content (hash, size, compression, stored_size) VALUES (?, ?, ?, ?) RETURNING id",
         )
         .bind(hash)
         .bind(size)
