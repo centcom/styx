@@ -6,7 +6,11 @@ Once a day styx deletes builds older than the fork's `prune_builds_days` (90) fr
 
 ## Old client content
 
-Pruning a build leaves its client content in place, the same as Robust.Cdn, which never deletes content at all. With `prune_content = true` on a fork, the daily prune also removes content versions older than `prune_builds_days` that no build points to any more, keeping the newest `prune_keep_latest`, and then deletes the blobs nothing uses.
+Pruning a build leaves its client content in place, the same as Robust.Cdn, which never deletes content at all. With `prune_content = true` on a fork, the daily prune also removes content versions older than `prune_builds_days` that no build points to any more, keeping the newest `prune_keep_latest`, and then deletes the blobs nothing uses. The blobs go an hour later, so downloads that already started can finish.
+
+## On start
+
+When styx starts, it deletes old copies of blobs that were recompressed shortly before it stopped, and files a crash left half written.
 
 ## styx gc
 

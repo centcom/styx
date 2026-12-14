@@ -29,6 +29,11 @@ pub async fn serve(cfg: Config) -> anyhow::Result<()> {
 
     let app = App::new(cfg).await?;
     manifest::rebuild_all(&app).await?;
+    match crate::background::sweep_stale_blobs(&app).await {
+        Ok(0) => {}
+        Ok(n) => tracing::info!(files = n, "removed stale blob files"),
+        Err(e) => tracing::warn!(error = ?e, "sweeping stale blob files failed"),
+    }
     jobs::spawn(app.clone());
     crate::background::spawn(app.clone());
 

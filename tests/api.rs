@@ -683,7 +683,7 @@ async fn prune_keeps_latest_and_gc() {
     assert!(v["builds"]["2.0.0"].is_object());
     assert!(!e.app.version_dir("public", "1.0.0").exists());
 
-    let r = styx::jobs::gc(&e.app, false).await.unwrap();
+    let r = styx::jobs::gc(&e.app, false, false).await.unwrap();
     assert_eq!(r.versions, 1);
     assert_eq!(r.blobs, 1);
     assert_eq!(

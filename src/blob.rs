@@ -140,6 +140,17 @@ impl BlobStore {
         }
     }
 
+    pub fn temp_files(&self) -> Vec<PathBuf> {
+        walkdir(&self.root)
+            .into_iter()
+            .filter(|p| {
+                p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.starts_with('.') && n.ends_with(".tmp"))
+            })
+            .collect()
+    }
+
     pub fn walk(&self) -> impl Iterator<Item = (Hash, Variant, PathBuf)> {
         walkdir(&self.root).into_iter().filter_map(|p| {
             let name = p.file_name()?.to_str()?;

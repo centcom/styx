@@ -42,6 +42,23 @@ pub async fn run_once(app: &AppState) -> anyhow::Result<()> {
     Ok(())
 }
 
+// only safe before anything is served: a download may still read an old variant
+pub async fn sweep_stale_blobs(app: &AppState) -> anyhow::Result<u64> {
+    let live = crate::ingest::known_hashes(&app.db).await?;
+    let blobs = app.blobs.clone();
+    Ok(tokio::task::spawn_blocking(move || {
+        let stale = blobs
+            .walk()
+            .filter(|(h, v, _)| live.get(h).is_some_and(|lv| lv != v))
+            .map(|(_, _, p)| p);
+        stale
+            .chain(blobs.temp_files())
+            .filter(|p| std::fs::remove_file(p).is_ok())
+            .count() as u64
+    })
+    .await?)
+}
+
 fn purge_retired(app: &AppState) {
     let mut r = app.retired.lock().unwrap();
     r.retain(|(h, v, at)| {

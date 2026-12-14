@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Styx\n"
-"POT-Creation-Date: 2026-12-14T16:25:58+05:00\n"
+"POT-Creation-Date: 2026-12-14T16:45:53+05:00\n"
 "PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
 "Last-Translator: JerryImMouse\n"
 "Language-Team: none\n"
@@ -1315,23 +1315,37 @@ msgid ""
 "which never deletes content at all. With `prune_content = true` on a fork, "
 "the daily prune also removes content versions older than `prune_builds_days` "
 "that no build points to any more, keeping the newest `prune_keep_latest`, "
-"and then deletes the blobs nothing uses."
+"and then deletes the blobs nothing uses. The blobs go an hour later, so "
+"downloads that already started can finish."
 msgstr ""
 "Удаление сборки оставляет её клиентский контент на месте, как и Robust.Cdn, "
 "который контент не удаляет вообще. С `prune_content = true` у форка "
 "ежедневная очистка удаляет ещё и версии контента старше `prune_builds_days`, "
 "на которые больше не ссылается ни одна сборка, оставляя последние "
-"`prune_keep_latest`, а затем блобы, которые никем не используются."
+"`prune_keep_latest`, а затем блобы, которые никем не используются. Блобы "
+"удаляются через час, чтобы уже начатые загрузки успели закончиться."
 
 #: src/operating/cleanup.md:11
+msgid "On start"
+msgstr "При запуске"
+
+#: src/operating/cleanup.md:13
+msgid ""
+"When styx starts, it deletes old copies of blobs that were recompressed "
+"shortly before it stopped, and files a crash left half written."
+msgstr ""
+"При запуске styx удаляет старые копии блобов, пересжатых незадолго до его "
+"остановки, и файлы, которые сбой оставил недописанными."
+
+#: src/operating/cleanup.md:15
 msgid "styx gc"
 msgstr "styx gc"
 
-#: src/operating/cleanup.md:13
+#: src/operating/cleanup.md:17
 msgid "`styx gc` does that content cleanup by hand:"
 msgstr "`styx gc` выполняет эту очистку контента вручную:"
 
-#: src/operating/cleanup.md:20
+#: src/operating/cleanup.md:24
 msgid ""
 "It removes old content versions of forks with `prune_content`, the blobs no "
 "version uses any more, and stray files in the blob and pack directories that "
@@ -1343,11 +1357,11 @@ msgstr ""
 "пакетов, о которых база не знает, например оставшиеся после сбоя. `--dry-"
 "run` только считает их. Перед запуском без `--dry-run` остановите сервер."
 
-#: src/operating/cleanup.md:22
+#: src/operating/cleanup.md:26
 msgid "styx verify"
 msgstr "styx verify"
 
-#: src/operating/cleanup.md:28
+#: src/operating/cleanup.md:32
 msgid ""
 "reads every blob back and checks its hash. It logs the corrupted and missing "
 "ones and exits with an error if there are any. Run it after restoring a "
@@ -1357,11 +1371,11 @@ msgstr ""
 "лог и завершается с ошибкой, если они есть. Запускайте после восстановления "
 "из бэкапа или переноса данных на другой диск."
 
-#: src/operating/cleanup.md:30
+#: src/operating/cleanup.md:34
 msgid "Backups"
 msgstr "Бэкапы"
 
-#: src/operating/cleanup.md:32
+#: src/operating/cleanup.md:36
 msgid ""
 "Everything styx has is in the four `[storage]` paths. They belong together: "
 "back them up at the same time, with styx stopped, or the database may point "

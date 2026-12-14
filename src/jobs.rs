@@ -245,7 +245,7 @@ pub async fn prune_all(app: &AppState) -> anyhow::Result<()> {
     }
     tracing::info!(pruned = total, "pruned old manifest builds");
     if app.cfg.forks.values().any(|f| f.prune_content) {
-        let r = gc(app, false).await?;
+        let r = gc(app, false, true).await?;
         tracing::info!(?r, "content gc done");
     }
     Ok(())
@@ -308,7 +308,8 @@ pub struct GcReport {
     pub stray_files: u64,
 }
 
-pub async fn gc(app: &AppState, dry_run: bool) -> anyhow::Result<GcReport> {
+// live: the server is running, so downloads may still read what gets removed
+pub async fn gc(app: &AppState, dry_run: bool, live: bool) -> anyhow::Result<GcReport> {
     let _guard = app.gc_lock.write().await;
     let mut report = GcReport::default();
 
@@ -353,7 +354,14 @@ pub async fn gc(app: &AppState, dry_run: bool) -> anyhow::Result<GcReport> {
             .execute(&app.db)
             .await?;
         if let Ok(h) = Hash::try_from(hash.as_slice()) {
-            app.blobs.remove(&h, *variant as u16)?;
+            if live {
+                app.retired
+                    .lock()
+                    .unwrap()
+                    .push((h, *variant as u16, std::time::Instant::now()));
+            } else {
+                app.blobs.remove(&h, *variant as u16)?;
+            }
         }
     }
 
