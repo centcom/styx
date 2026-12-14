@@ -340,7 +340,7 @@ impl Worker {
 
 enum Pending {
     Task(tokio::task::JoinHandle<io::Result<(Worker, Vec<Bytes>)>>),
-    Ready(Worker, Vec<Bytes>),
+    Ready(Box<Worker>, Vec<Bytes>),
 }
 
 pub fn stream(
@@ -366,7 +366,7 @@ pub fn stream(
                     Some(out)
                 }
                 Some(Pending::Ready(w, out)) => {
-                    worker = Some(w);
+                    worker = Some(*w);
                     Some(out)
                 }
                 None => None,
@@ -382,7 +382,7 @@ pub fn stream(
                             });
                         if inline {
                             let out = w.process(&store, &entries, &requested[range])?;
-                            Pending::Ready(w, out)
+                            Pending::Ready(Box::new(w), out)
                         } else {
                             let (store, entries, requested) =
                                 (store.clone(), entries.clone(), requested.clone());
