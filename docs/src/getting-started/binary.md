@@ -1,6 +1,6 @@
 # Running without Docker
 
-Styx is a single binary. Build it with a current stable Rust:
+Styx is a single binary. Build it with Rust 1.97 or newer:
 
 ```bash
 cargo build --release
