@@ -82,7 +82,7 @@ async fn main() -> anyhow::Result<()> {
                     Ok(())
                 }
                 Cmd::Gc { dry_run } => {
-                    let r = styx::jobs::gc(&app, dry_run).await?;
+                    let r = styx::jobs::gc(&app, dry_run, false).await?;
                     println!(
                         "{}versions: {}, blobs: {} ({:.1} MiB), stray files: {}",
                         if dry_run { "[dry run] " } else { "" },
