@@ -112,8 +112,8 @@ pub async fn download(
     let mut seen = vec![false; n];
     let mut requested = Vec::with_capacity(body.len() / 4);
     let mut total_size = 0u64;
-    for chunk in body.chunks_exact(4) {
-        let idx = i32::from_le_bytes(chunk.try_into().unwrap());
+    for chunk in body.as_chunks::<4>().0 {
+        let idx = i32::from_le_bytes(*chunk);
         let Some(i) = usize::try_from(idx).ok().filter(|&i| i < n) else {
             return Err(AppError::bad_request("Out of bounds manifest index"));
         };
