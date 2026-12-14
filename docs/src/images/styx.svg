@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="styx">
+  <rect width="512" height="512" rx="112" fill="#121215"/>
+  <defs>
+    <mask id="waves">
+      <path fill="#fff" d="M256 72 L372 236 L372 340 L312 424 L200 424 L140 340 L140 236 Z"/>
+      <path fill="#000" d="M96 282 L176 254 L256 282 L336 254 L416 282 L416 310 L336 282 L256 310 L176 282 L96 310 Z"/>
+      <path fill="#000" d="M96 352 L176 324 L256 352 L336 324 L416 352 L416 380 L336 352 L256 380 L176 352 L96 380 Z"/>
+    </mask>
+  </defs>
+  <path fill="#22d3ee" mask="url(#waves)" d="M256 72 L372 236 L372 340 L312 424 L200 424 L140 340 L140 236 Z"/>
+</svg>

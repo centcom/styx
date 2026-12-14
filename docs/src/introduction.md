@@ -1,5 +1,7 @@
 # Introduction
 
+<p align="center"><img src="images/wordmark.svg" alt="styx" width="420"></p>
+
 Styx is a content CDN and build manifest server for [Space Station 14](https://spacestation14.com). It does the job of [Robust.Cdn](https://github.com/space-wizards/Robust.Cdn): your CI publishes builds to it, game servers and watchdogs fetch server builds from its manifest, and launchers download the client content from it.
 
 It is a drop-in replacement. The HTTP API, the build directory layout, `build.json` and the manifest hashes are the same, so launchers, watchdogs ([SS14.Watchdog](https://github.com/space-wizards/SS14.Watchdog) or [cerberus](https://github.com/centcom/cerberus)) and existing publish workflows keep working without changes. Its own settings live in `styx.toml` rather than `appsettings.json`, and `styx convert-config` writes one from the other.

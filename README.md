@@ -1,4 +1,6 @@
-# styx
+<p align="center">
+  <img src="docs/src/images/wordmark.svg" alt="styx" width="480">
+</p>
 
 <p align="center">
   <a href="https://github.com/centcom/styx/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/centcom/styx?sort=semver&color=22D3EE"></a>
