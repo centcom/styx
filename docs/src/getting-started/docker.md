@@ -28,8 +28,10 @@ The container has a health check on `/health` and stops on SIGTERM, finishing re
 
 ## Published images
 
-Tagged releases are published to `ghcr.io/centcom/styx`. To use one instead of building, replace `build: .` in the compose file with:
+Releases are published to `ghcr.io/centcom/styx`. To use an image instead of building one, replace `build: .` in the compose file with:
 
 ```yaml
     image: ghcr.io/centcom/styx:0.1
 ```
+
+Each release `X.Y.Z` is tagged `:X.Y.Z`, `:X.Y` and `:latest`, and from 1.0 on also `:X`. Pin `:X.Y` to get fixes without surprises. `:edge` follows master, for trying what's not released yet.

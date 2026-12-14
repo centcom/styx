@@ -29,7 +29,7 @@ If a change touches ingest or downloads, run the benchmarks before and after (`c
 ## Things that are easy to miss
 
 - **Robust.Cdn compatibility is the point.** Launchers, watchdogs and publish workflows talk to styx as if it were Robust.Cdn: the routes, headers, JSON field names, status codes, `build.json`, the manifest format and its blake2b hashes have to stay exactly as Robust.Cdn has them. Don't "fix" them; add next to them.
-- **Migrations only add.** Never edit a migration that has been released. Add a new one, and prefer what an older styx can live with: a new table, index or a column that is nullable or has a default.
+- **Migrations only add.** Never edit a migration that has been released. Add a new one, and prefer what an older styx can live with: a new table, index or a column that is nullable or has a default. [RELEASING.md](RELEASING.md) lists what counts as breaking.
 - **Downloads in flight.** A blob file can be read by a download that started before it was recompressed or collected. That's why recompression writes a new variant and deletes the old one an hour later. Keep it that way for anything that replaces or deletes files.
 - **The book is tested too.** Its complete config examples have to parse (`tests/docs.rs`). A new config key, route or metric usually means a docs change in the same pull request.
 
@@ -64,4 +64,4 @@ The Russian translation lives in `docs/po/ru.po`. You don't have to update it wi
 - Everything in the repository is in English, except the translation of the book.
 - Commit messages start with a type: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`, optionally with a scope like `fix(import):`. Say what changed and why in the body.
 - Comments only where the code can't say it itself: a non-obvious why, a protocol quirk, a trap. No doc comment on every function.
-- Pull requests are squash-merged, so their title becomes the commit on master. Keep one pull request about one thing.
+- Pull requests are squash-merged, so their title becomes the commit on master. Keep one pull request about one thing. Maintainers label them for the release notes, see [RELEASING.md](RELEASING.md).

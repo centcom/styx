@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Styx\n"
-"POT-Creation-Date: 2026-12-14T16:00:00+05:00\n"
+"POT-Creation-Date: 2026-12-14T16:30:00+05:00\n"
 "PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
 "Last-Translator: JerryImMouse\n"
 "Language-Team: none\n"
@@ -104,7 +104,7 @@ msgstr "Отличия от Robust.Cdn"
 msgid "Benchmarks"
 msgstr "Бенчмарки"
 
-#: src/introduction.md:3
+#: src/introduction.md:5
 msgid ""
 "Styx is a content CDN and build manifest server for [Space Station 14]"
 "(https://spacestation14.com). It does the job of [Robust.Cdn](https://"
@@ -118,7 +118,7 @@ msgstr ""
 "игровые серверы и вочдоги берут серверные сборки из его манифеста, а "
 "лаунчеры скачивают из него клиентский контент."
 
-#: src/introduction.md:5
+#: src/introduction.md:7
 msgid ""
 "It is a drop-in replacement. The HTTP API, the build directory layout, "
 "`build.json` and the manifest hashes are the same, so launchers, watchdogs "
@@ -135,11 +135,11 @@ msgstr ""
 "без изменений. Собственные настройки styx хранит в `styx.toml`, а не в "
 "`appsettings.json`, и `styx convert-config` делает одно из другого."
 
-#: src/introduction.md:7
+#: src/introduction.md:9
 msgid "Why styx and not Robust.Cdn?"
 msgstr "Почему styx, а не Robust.Cdn?"
 
-#: src/introduction.md:9
+#: src/introduction.md:11
 msgid ""
 "**It's fast.** A published version is downloadable in under a second instead "
 "of half a minute, and full client downloads go out about ten times faster. "
@@ -149,7 +149,7 @@ msgstr ""
 "секунду вместо полминуты, а полная загрузка клиента идёт примерно в десять "
 "раз быстрее. Цифры есть в разделе [Бенчмарки](appendix/benchmarks.md)."
 
-#: src/introduction.md:10
+#: src/introduction.md:12
 msgid ""
 "**Blobs live on disk.** Robust.Cdn keeps every file of every client version "
 "inside SQLite. Styx keeps them as files and only the metadata in its "
@@ -159,7 +159,7 @@ msgstr ""
 "клиента внутри SQLite. Styx хранит их файлами, а в базе только метаданные, "
 "поэтому она остаётся маленькой."
 
-#: src/introduction.md:11
+#: src/introduction.md:13
 msgid ""
 "**It doesn't fall over under load.** Robust.Cdn answers some manifest "
 "requests with a 500 when many launchers ask at once. Styx doesn't."
@@ -167,7 +167,7 @@ msgstr ""
 "**Не падает под нагрузкой.** Robust.Cdn отвечает 500 на часть запросов "
 "манифеста, когда много лаунчеров спрашивают одновременно. Styx так не делает."
 
-#: src/introduction.md:12
+#: src/introduction.md:14
 msgid ""
 "**Bugs are fixed.** Path traversal through publish, empty update tokens, "
 "pruning that deleted the latest build and a few more. [Differences from "
@@ -177,7 +177,7 @@ msgstr ""
 "удалявшая последнюю сборку, и ещё несколько. Список есть в разделе [Отличия "
 "от Robust.Cdn](appendix/robust-cdn.md)."
 
-#: src/introduction.md:13
+#: src/introduction.md:15
 msgid ""
 "**Metrics and logs.** Prometheus metrics, logs to Loki, and a Grafana "
 "dashboard ready to use."
@@ -185,7 +185,7 @@ msgstr ""
 "**Метрики и логи.** Метрики Prometheus, логи в Loki и готовый дашборд "
 "Grafana."
 
-#: src/introduction.md:15
+#: src/introduction.md:17
 msgid ""
 "Stay with Robust.Cdn if you need Windows, or the CDN the Space Wizards "
 "maintain and document."
@@ -193,11 +193,11 @@ msgstr ""
 "Оставайтесь на Robust.Cdn, если вам нужен Windows или CDN, который "
 "поддерживают и документируют Space Wizards."
 
-#: src/introduction.md:17
+#: src/introduction.md:19
 msgid "How this book is organised"
 msgstr "Как устроена эта книга"
 
-#: src/introduction.md:19
+#: src/introduction.md:21
 msgid ""
 "[Getting started](getting-started/docker.md) gets styx running, with Docker "
 "or without, and moves an existing Robust.Cdn over."
@@ -205,7 +205,7 @@ msgstr ""
 "[Начало работы](getting-started/docker.md) рассказывает, как запустить styx, "
 "с Docker или без, и перенести на него существующий Robust.Cdn."
 
-#: src/introduction.md:21
+#: src/introduction.md:23
 msgid ""
 "[Running styx](configuration/overview.md) covers the config file, publishing "
 "builds, how downloads are served and how old builds are cleaned up."
@@ -213,14 +213,14 @@ msgstr ""
 "[Работа со styx](configuration/overview.md) описывает файл конфигурации, "
 "публикацию сборок, то, как отдаются загрузки и как убираются старые сборки."
 
-#: src/introduction.md:23
+#: src/introduction.md:25
 msgid ""
 "[Keeping an eye on it](monitoring/logging.md) is about logs, metrics and the "
 "dashboard."
 msgstr ""
 "[Наблюдение](monitoring/logging.md) посвящено логам, метрикам и дашборду."
 
-#: src/introduction.md:25
+#: src/introduction.md:27
 msgid ""
 "The [reference](reference/cli.md) lists every command, HTTP route and config "
 "key."
@@ -228,11 +228,11 @@ msgstr ""
 "В [справочнике](reference/cli.md) перечислены все команды, HTTP-маршруты и "
 "ключи конфигурации."
 
-#: src/introduction.md:27
+#: src/introduction.md:29
 msgid "Getting help"
 msgstr "Где получить помощь"
 
-#: src/introduction.md:29
+#: src/introduction.md:31
 msgid ""
 "Styx lives at [github.com/centcom/styx](https://github.com/centcom/styx). "
 "Report bugs and ask questions in its issues. Every page here has an edit "
@@ -242,7 +242,7 @@ msgstr ""
 "Сообщайте о багах и задавайте вопросы в его issues. На каждой странице здесь "
 "есть кнопка правки в правом верхнем углу, если что-то неверно или непонятно."
 
-#: src/introduction.md:31
+#: src/introduction.md:33
 msgid ""
 "Want to help with the code or the translation? [CONTRIBUTING.md](https://"
 "github.com/centcom/styx/blob/master/CONTRIBUTING.md) has what you need to "
@@ -337,11 +337,11 @@ msgstr "Готовые образы"
 
 #: src/getting-started/docker.md:31
 msgid ""
-"Tagged releases are published to `ghcr.io/centcom/styx`. To use one instead "
-"of building, replace `build: .` in the compose file with:"
+"Releases are published to `ghcr.io/centcom/styx`. To use an image instead of "
+"building one, replace `build: .` in the compose file with:"
 msgstr ""
-"Релизы с тегами публикуются в `ghcr.io/centcom/styx`. Чтобы взять готовый "
-"образ вместо сборки, замените в compose-файле `build: .` на:"
+"Релизы публикуются в `ghcr.io/centcom/styx`. Чтобы взять готовый образ "
+"вместо сборки, замените в compose-файле `build: .` на:"
 
 #: src/getting-started/docker.md:34
 msgid "image"
@@ -350,6 +350,17 @@ msgstr "image"
 #: src/getting-started/docker.md:34
 msgid "ghcr.io/centcom/styx:0.1"
 msgstr "ghcr.io/centcom/styx:0.1"
+
+#: src/getting-started/docker.md:37
+msgid ""
+"Each release `X.Y.Z` is tagged `:X.Y.Z`, `:X.Y` and `:latest`, and from 1.0 "
+"on also `:X`. Pin `:X.Y` to get fixes without surprises. `:edge` follows "
+"master, for trying what's not released yet."
+msgstr ""
+"Каждый релиз `X.Y.Z` получает теги `:X.Y.Z`, `:X.Y` и `:latest`, а начиная с "
+"1.0 ещё и `:X`. Закрепитесь на `:X.Y`, чтобы получать исправления без "
+"сюрпризов. `:edge` следует за master, на нём можно попробовать то, что ещё "
+"не вышло."
 
 #: src/getting-started/binary.md:3
 msgid "Styx is a single binary. Build it with a current stable Rust:"

@@ -1,9 +1,11 @@
 # styx
 
-<p>
-  <a href="https://centcom.github.io/styx/"><img alt="Documentation" src="https://img.shields.io/badge/docs-read%20the%20book-8B5CF6"></a>
-  <a href="https://github.com/centcom/styx/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/centcom/styx/actions/workflows/ci.yml/badge.svg?branch=master"></a>
-  <a href="LICENSE.TXT"><img alt="MIT license" src="https://img.shields.io/github/license/centcom/styx?color=8B5CF6"></a>
+<p align="center">
+  <a href="https://github.com/centcom/styx/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/centcom/styx?sort=semver&color=22D3EE"></a>
+  <a href="https://github.com/centcom/styx/pkgs/container/styx"><img alt="Docker image" src="https://github.com/centcom/styx/actions/workflows/publish.yml/badge.svg?branch=master"></a>
+  <a href="https://centcom.github.io/styx/"><img alt="Documentation" src="https://img.shields.io/badge/docs-read%20the%20book-22D3EE"></a>
+  <a href="https://github.com/centcom/styx/actions/workflows/audit.yml"><img alt="Security audit" src="https://github.com/centcom/styx/actions/workflows/audit.yml/badge.svg?branch=master"></a>
+  <a href="LICENSE.TXT"><img alt="MIT license" src="https://img.shields.io/github/license/centcom/styx?color=22D3EE"></a>
 </p>
 
 A content CDN and build manifest server for Space Station 14.
@@ -30,7 +32,7 @@ vim styx.toml            # base_url, your forks and their update tokens
 docker compose up -d --build
 ```
 
-That runs styx on port 8080 with Prometheus, Loki and Grafana next to it. The [documentation](https://centcom.github.io/styx/) covers the rest: configuration, running without Docker, moving from Robust.Cdn, publishing and monitoring.
+That runs styx on port 8080 with Prometheus, Loki and Grafana next to it. Published images are at `ghcr.io/centcom/styx`. The [documentation](https://centcom.github.io/styx/) covers the rest: configuration, running without Docker, moving from Robust.Cdn, publishing and monitoring.
 
 ## Building
 
