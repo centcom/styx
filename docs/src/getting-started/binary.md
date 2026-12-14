@@ -33,4 +33,4 @@ The unit uses `Type=notify`: styx tells systemd it's ready once it listens, so u
 
 ## Behind a proxy
 
-Put styx behind a reverse proxy such as nginx or Caddy, the same as Robust.Cdn. The proxy terminates TLS, and it also deals with clients that connect and then send nothing: styx has no timeouts of its own for that.
+Put styx behind a reverse proxy such as nginx or Caddy, the same as Robust.Cdn. The proxy terminates TLS and deals with slow clients. Styx itself closes a connection that hasn't sent a complete request head within 130 seconds, which also ends keep-alive connections idle for that long. That is Robust.Cdn's keep-alive timeout, so a proxy set up for Robust.Cdn works as it is; if the proxy keeps idle connections to styx, keep its idle timeout shorter than that.

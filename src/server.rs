@@ -1,5 +1,14 @@
-use axum::{Router, routing::get};
+use std::{convert::Infallible, pin::pin, time::Duration};
+
+use axum::{Router, extract::Request, response::Response, routing::get};
+use hyper::{body::Incoming, server::conn::http1};
+use hyper_util::{
+    rt::{TokioIo, TokioTimer},
+    server::graceful::GracefulShutdown,
+    service::TowerToHyperService,
+};
 use tokio::net::TcpListener;
+use tower::Service;
 
 use crate::{api, config::Config, jobs, logging, manifest, state::App};
 
@@ -16,6 +25,50 @@ async fn shutdown_signal() {
     }
     #[cfg(not(unix))]
     let _ = ctrl_c.await;
+}
+
+// kestrel's keep-alive timeout. hyper counts the idle time between requests
+// against the header timeout too, so anything shorter would close
+// connections a proxy set up for robust.cdn still means to reuse
+pub const HEADER_TIMEOUT: Duration = Duration::from_secs(130);
+
+// axum::serve gives hyper no timer, which leaves connections that never send
+// a request open forever
+pub async fn serve_http<S>(
+    listener: TcpListener,
+    svc: S,
+    header_timeout: Duration,
+    shutdown: impl Future<Output = ()>,
+) where
+    S: Service<Request<Incoming>, Response = Response, Error = Infallible> + Clone + Send + 'static,
+    S::Future: Send + 'static,
+{
+    let graceful = GracefulShutdown::new();
+    let mut shutdown = pin!(shutdown);
+    loop {
+        let stream = tokio::select! {
+            r = listener.accept() => match r {
+                Ok((stream, _)) => stream,
+                Err(e) => {
+                    // usually out of file descriptors; don't spin on it
+                    tracing::warn!(error = %e, "accepting a connection failed");
+                    tokio::time::sleep(Duration::from_secs(1)).await;
+                    continue;
+                }
+            },
+            _ = &mut shutdown => break,
+        };
+        let conn = http1::Builder::new()
+            .timer(TokioTimer::new())
+            .header_read_timeout(header_timeout)
+            .serve_connection(TokioIo::new(stream), TowerToHyperService::new(svc.clone()));
+        let conn = graceful.watch(conn);
+        tokio::spawn(async move {
+            let _ = conn.await;
+        });
+    }
+    drop(listener);
+    graceful.shutdown().await;
 }
 
 pub async fn serve(cfg: Config) -> anyhow::Result<()> {
@@ -56,23 +109,25 @@ pub async fn serve(cfg: Config) -> anyhow::Result<()> {
             .with_state(app.clone());
         let token = app.shutdown.clone();
         tokio::spawn(async move {
-            let _ = axum::serve(l, r)
-                .with_graceful_shutdown(async move { token.cancelled().await })
-                .await;
+            serve_http(l, r, HEADER_TIMEOUT, async move { token.cancelled().await }).await;
         });
     }
 
     let _ = sd_notify::notify(false, &[sd_notify::NotifyState::Ready]);
 
     let token = app.shutdown.clone();
-    axum::serve(listener, api::service(app.clone()))
-        .with_graceful_shutdown(async move {
+    serve_http(
+        listener,
+        api::service(app.clone()),
+        HEADER_TIMEOUT,
+        async move {
             shutdown_signal().await;
             tracing::info!("shutting down");
             let _ = sd_notify::notify(false, &[sd_notify::NotifyState::Stopping]);
             token.cancel();
-        })
-        .await?;
+        },
+    )
+    .await;
 
     app.db.close().await;
     if let Some(l) = loki {
