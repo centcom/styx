@@ -15,6 +15,7 @@ use super::error::{ApiResult, AppError};
 use crate::{
     download::{self, Mode},
     state::AppState,
+    versions::VersionInfo,
 };
 
 pub const MAX_DOWNLOAD_REQUEST_SIZE: usize = 4 * 100_000;
@@ -25,6 +26,16 @@ fn accepts_zstd(headers: &HeaderMap) -> bool {
         .iter()
         .filter_map(|v| v.to_str().ok())
         .any(|v| v.contains("zstd"))
+}
+
+async fn load_version(app: &AppState, fork: &str, version: &str) -> ApiResult<Arc<VersionInfo>> {
+    if app.cfg.fork(fork).is_none() {
+        return Err(AppError::not_found(""));
+    }
+    app.versions
+        .get(&app.db, fork, version)
+        .await?
+        .ok_or_else(|| AppError::not_found(""))
 }
 
 fn default_fork(app: &AppState) -> ApiResult<String> {
@@ -40,11 +51,7 @@ pub async fn manifest(
     Path((fork, version)): Path<(String, String)>,
     headers: HeaderMap,
 ) -> ApiResult {
-    let info = app
-        .versions
-        .get(&app.db, &fork, &version)
-        .await?
-        .ok_or_else(|| AppError::not_found(""))?;
+    let info = load_version(&app, &fork, &version).await?;
     metrics::counter!("styx_manifest_requests_total", "fork" => fork).increment(1);
 
     let mut resp = if accepts_zstd(&headers) {
@@ -99,11 +106,7 @@ pub async fn download(
         return Err(AppError::bad_request("Unknown X-Robust-Download-Protocol"));
     }
 
-    let info = app
-        .versions
-        .get(&app.db, &fork, &version)
-        .await?
-        .ok_or_else(|| AppError::not_found(""))?;
+    let info = load_version(&app, &fork, &version).await?;
 
     if !body.len().is_multiple_of(4) {
         return Err(AppError::bad_request("Invalid request body"));

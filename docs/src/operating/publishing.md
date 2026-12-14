@@ -36,7 +36,7 @@ Styx checks that there's a client zip, adds a `build.json` to each server zip wi
 
 ## Ingesting from disk
 
-Client content can also be put in place by hand, the way Robust.Cdn's `control/update` works: create `storage.builds/<fork>/<version>/` with the client zip in it, then `POST /fork/<fork>/control/update` with the update token, or run `styx ingest <fork>`. Styx also looks for such versions on start.
+Client content can also be put in place by hand, the way Robust.Cdn's `control/update` works: create `storage.builds/<fork>/<version>/` with the client zip in it, then `POST /fork/<fork>/control/update` with the update token. Styx also looks for such versions on start. `styx ingest <fork>` does the same from the command line, but only while the server is stopped: a running server wouldn't notice what it changed.
 
 This makes the version's content downloadable for launchers. It doesn't add a build to the fork manifest: only a publish does that.
 

@@ -46,6 +46,24 @@ fn strip_comments(s: &str) -> String {
     out
 }
 
+// .net accepts them in appsettings.json, serde_json doesn't
+fn strip_trailing_commas(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let (mut in_str, mut escaped) = (false, false);
+    for (i, c) in s.char_indices() {
+        if in_str {
+            in_str = escaped || c != '"';
+            escaped = !escaped && c == '\\';
+        } else if c == '"' {
+            in_str = true;
+        } else if c == ',' && s[i + 1..].trim_start().starts_with(['}', ']']) {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
 fn get<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
     v.as_object()?
         .iter()
@@ -58,7 +76,7 @@ fn s(v: &Value, key: &str) -> Option<String> {
 }
 
 pub fn convert(json: &str) -> anyhow::Result<String> {
-    let root: Value = serde_json::from_str(&strip_comments(json))?;
+    let root: Value = serde_json::from_str(&strip_trailing_commas(&strip_comments(json)))?;
     let mut cfg: Config = toml::from_str("")?;
 
     cfg.base_url = s(&root, "BaseUrl");
@@ -155,9 +173,9 @@ mod tests {
                 "NotifyWatchdogs": [{ "WatchdogUrl": "http://localhost:5000/", "Instance": "syndicate_mothership", "ApiToken": "Honk" }],
                 "Private": true,
                 "PrivateUsers": { "foobar": "baz" },
-                "DisplayName": "Test Fork"
-              }
-            }
+                "DisplayName": "Test Fork",
+              },
+            },
           },
           "Cdn": { "DatabaseFileName": "content.db", "StreamCompressLevel": 3, "DefaultFork": "test" },
           "BaseUrl": "http://localhost:5123/"

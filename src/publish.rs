@@ -50,7 +50,7 @@ pub fn classify(cfg: &ForkConfig, name: &str) -> Option<Kind> {
     let rid = name
         .strip_prefix(cfg.server_zip_name.as_str())?
         .strip_suffix(".zip")?;
-    Some(Kind::Server(rid.to_owned()))
+    crate::names::is_valid_name(rid).then(|| Kind::Server(rid.to_owned()))
 }
 
 #[derive(Serialize)]
@@ -363,5 +363,7 @@ mod tests {
         );
         assert_eq!(classify(&cfg, "SS14.Client.zip.part"), None);
         assert_eq!(classify(&cfg, "random.zip"), None);
+        assert_eq!(classify(&cfg, "SS14.Server_a/b.zip"), None);
+        assert_eq!(classify(&cfg, "SS14.Server_.zip"), None);
     }
 }
