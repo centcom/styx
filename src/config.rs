@@ -13,48 +13,53 @@ use url::Url;
 use crate::names::is_valid_name;
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, default)]
 pub struct Config {
-    #[serde(default = "default_bind")]
     pub bind: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub base_url: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub path_base: Option<String>,
-    #[serde(default)]
     pub storage: StorageConfig,
-    #[serde(default)]
     pub cdn: CdnConfig,
-    #[serde(default)]
     pub publish: PublishConfig,
-    #[serde(default)]
     pub logging: LoggingConfig,
-    #[serde(default)]
     pub metrics: MetricsConfig,
-    #[serde(default)]
     pub forks: BTreeMap<String, ForkConfig>,
 }
 
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            bind: "0.0.0.0:8080".into(),
+            base_url: None,
+            path_base: None,
+            storage: StorageConfig::default(),
+            cdn: CdnConfig::default(),
+            publish: PublishConfig::default(),
+            logging: LoggingConfig::default(),
+            metrics: MetricsConfig::default(),
+            forks: BTreeMap::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, default)]
 pub struct StorageConfig {
-    #[serde(default = "default_database")]
     pub database: PathBuf,
-    #[serde(default = "default_blobs")]
     pub blobs: PathBuf,
-    #[serde(default = "default_builds")]
     pub builds: PathBuf,
-    #[serde(default = "default_packs")]
     pub packs: PathBuf,
 }
 
 impl Default for StorageConfig {
     fn default() -> Self {
         Self {
-            database: default_database(),
-            blobs: default_blobs(),
-            builds: default_builds(),
-            packs: default_packs(),
+            database: "data/styx.db".into(),
+            blobs: "data/blobs".into(),
+            builds: "data/builds".into(),
+            packs: "data/packs".into(),
         }
     }
 }
@@ -129,31 +134,25 @@ impl Default for PublishConfig {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, default)]
 pub struct ForkConfig {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub update_token: Option<String>,
-    #[serde(default = "default_client_zip")]
     pub client_zip_name: String,
-    #[serde(default = "default_server_zip")]
     pub server_zip_name: String,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub notify_watchdogs: Vec<NotifyWatchdog>,
-    #[serde(default)]
     pub private: bool,
-    #[serde(default, skip_serializing_if = "HashMap::is_empty")]
+    #[serde(skip_serializing_if = "HashMap::is_empty")]
     pub private_users: HashMap<String, String>,
-    #[serde(default = "default_prune_days")]
     pub prune_builds_days: u32,
-    #[serde(default = "default_keep_latest")]
     pub prune_keep_latest: u32,
-    #[serde(default)]
     pub prune_content: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub builds_page_link: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub builds_page_link_text: Option<String>,
 }
 
@@ -161,13 +160,13 @@ impl Default for ForkConfig {
     fn default() -> Self {
         Self {
             update_token: None,
-            client_zip_name: default_client_zip(),
-            server_zip_name: default_server_zip(),
+            client_zip_name: "SS14.Client".into(),
+            server_zip_name: "SS14.Server_".into(),
             notify_watchdogs: Vec::new(),
             private: false,
             private_users: HashMap::new(),
-            prune_builds_days: default_prune_days(),
-            prune_keep_latest: default_keep_latest(),
+            prune_builds_days: 90,
+            prune_keep_latest: 1,
             prune_content: false,
             display_name: None,
             builds_page_link: None,
@@ -265,33 +264,6 @@ impl Default for MetricsConfig {
 
 fn yes() -> bool {
     true
-}
-fn default_bind() -> String {
-    "0.0.0.0:8080".into()
-}
-fn default_database() -> PathBuf {
-    "data/styx.db".into()
-}
-fn default_blobs() -> PathBuf {
-    "data/blobs".into()
-}
-fn default_builds() -> PathBuf {
-    "data/builds".into()
-}
-fn default_packs() -> PathBuf {
-    "data/packs".into()
-}
-fn default_client_zip() -> String {
-    "SS14.Client".into()
-}
-fn default_server_zip() -> String {
-    "SS14.Server_".into()
-}
-fn default_prune_days() -> u32 {
-    90
-}
-fn default_keep_latest() -> u32 {
-    1
 }
 
 impl Config {
