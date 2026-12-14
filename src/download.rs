@@ -77,7 +77,9 @@ impl Pack {
             return None;
         }
         Some(
-            b.chunks_exact(20)
+            b.as_chunks::<20>()
+                .0
+                .iter()
                 .map(|c| PackChunk {
                     first: u32::from_le_bytes(c[0..4].try_into().unwrap()),
                     count: u32::from_le_bytes(c[4..8].try_into().unwrap()),
