@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       rust: ${{ steps.filter.outputs.rust }}
+      image: ${{ steps.filter.outputs.image }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -28,6 +29,15 @@ jobs:
               - 'styx.example.toml'
               # tests/docs.rs loads the book's config examples
               - 'docs/src/**'
+            image:
+              - 'src/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'migrations/**'
+              - 'templates/**'
+              - 'styx.example.toml'
+              - 'Dockerfile'
+              - '.dockerignore'
 
   fmt:
     needs: changes
@@ -71,3 +81,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
+
+  # the image builds with the toolchain pinned in the Dockerfile, not stable
+  image:
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
+        with:
+          context: .
+          push: false
