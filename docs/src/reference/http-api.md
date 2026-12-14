@@ -35,7 +35,7 @@ Need `Authorization: Bearer <update_token>`. See [Publishing builds](../operatin
 | `POST /fork/{fork}/publish` | One-shot publish of a zip of artifacts from `archive`, a URL. |
 | `POST /fork/{fork}/control/update` | Ingests versions found on disk. Answers `202` at once. |
 
-Successful publish requests answer `204`. A version that already exists is a `409`, a missing or wrong token a `401`.
+Successful publish requests answer `204`. A version that already exists, or that another request is publishing right now, is a `409`; a missing or wrong token a `401`.
 
 ## Service
 
