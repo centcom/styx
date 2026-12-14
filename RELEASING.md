@@ -20,7 +20,9 @@ put the upgrade steps in the release notes.
 
 ## Migrations
 
-Within a major version a migration may only:
+styx skips applied migrations it doesn't know, so an older version keeps
+running on a database a newer one has migrated, as long as the newer
+migrations only add things. Within a major version a migration may only:
 
 - `CREATE TABLE` or `CREATE INDEX` (not `UNIQUE`: it can reject rows an
   older version inserts)

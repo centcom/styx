@@ -23,7 +23,10 @@ pub async fn connect(path: &Path) -> Result<SqlitePool, sqlx::Error> {
         .max_connections(16)
         .connect_with(options)
         .await?;
-    sqlx::migrate!("./migrations").run(&pool).await?;
+    // a newer styx may have added migrations: they only add, so run anyway
+    let mut migrator = sqlx::migrate!("./migrations");
+    migrator.set_ignore_missing(true);
+    migrator.run(&pool).await?;
     Ok(pool)
 }
 
