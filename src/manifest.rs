@@ -33,6 +33,8 @@ pub fn format_time(ms: i64) -> String {
 }
 
 pub async fn rebuild(app: &App, fork: &str) -> anyhow::Result<()> {
+    // two rebuilds at once could otherwise store the older one last
+    let _guard = app.manifest_rebuild.lock().await;
     let versions: Vec<(i64, String, i64, String, Vec<u8>)> = sqlx::query_as(
         "SELECT fv.id, fv.name, fv.published_time, fv.client_file_name, fv.client_sha256 \
          FROM fork_version fv JOIN fork f ON f.id = fv.fork_id \

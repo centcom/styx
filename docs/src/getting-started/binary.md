@@ -30,3 +30,7 @@ sudo systemctl enable --now styx
 ```
 
 The unit uses `Type=notify`: styx tells systemd it's ready once it listens, so units ordered after it start when the CDN can actually answer. The filesystem is read-only to styx except `/var/lib/styx`; if your `[storage]` paths are elsewhere, add them to `ReadWritePaths`.
+
+## Behind a proxy
+
+Put styx behind a reverse proxy such as nginx or Caddy, the same as Robust.Cdn. The proxy terminates TLS, and it also deals with clients that connect and then send nothing: styx has no timeouts of its own for that.

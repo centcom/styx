@@ -1,6 +1,7 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::{Arc, RwLock},
+    time::Duration,
 };
 
 use bytes::Bytes;
@@ -28,6 +29,7 @@ pub struct App {
     pub blobs: Arc<BlobStore>,
     pub versions: VersionCache,
     pub manifests: RwLock<HashMap<String, Arc<ForkManifest>>>,
+    pub manifest_rebuild: tokio::sync::Mutex<()>,
     pub prehash: PrehashCache,
     pub http: reqwest::Client,
     pub pool: Arc<rayon::ThreadPool>,
@@ -80,6 +82,8 @@ impl App {
         std::fs::create_dir_all(&cfg.storage.packs)?;
         let http = reqwest::Client::builder()
             .user_agent(concat!("Robust.Cdn styx/", env!("CARGO_PKG_VERSION")))
+            .connect_timeout(Duration::from_secs(30))
+            .read_timeout(Duration::from_secs(120))
             .build()?;
         Ok(Arc::new(App {
             versions: VersionCache::new(cfg.cdn.version_cache_mb << 20, cfg.storage.packs.clone()),
@@ -92,6 +96,7 @@ impl App {
             db,
             blobs,
             manifests: RwLock::default(),
+            manifest_rebuild: Default::default(),
             prehash: PrehashCache::default(),
             http,
             pool: Arc::new(pool),
