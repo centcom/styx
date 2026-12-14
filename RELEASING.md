@@ -14,9 +14,9 @@ Anything that can stop a working setup from working after an upgrade:
   a migration that has been released, or a different layout of the blob,
   build or pack directories
 
-Prefer a design that keeps the old behaviour next to the new one. Until
-1.0, a breaking change bumps the minor version; label its PR `breaking` and
-put the upgrade steps in the release notes.
+Prefer a design that keeps the old behaviour next to the new one. A
+breaking change bumps the major version; label its PR `breaking` and put
+the upgrade steps in the release notes.
 
 ## Migrations
 
@@ -39,25 +39,24 @@ changes", and `skip-changelog` leaves it out.
 
 ## Cutting a release
 
-1. Pick the version from what was merged since the last release. From 1.0:
-   any `breaking` → major, any `enhancement` → minor, otherwise patch.
-   Before 1.0: any `breaking` or `enhancement` → minor, otherwise patch.
+1. Pick the version from what was merged since the last release: any
+   `breaking` → major, any `enhancement` → minor, otherwise patch.
 2. Bump `version` in `Cargo.toml`, run `cargo check` so `Cargo.lock`
    follows, and merge that to master.
 3. Tag the merged commit and push the tag:
 
    ```bash
-   git tag -s v0.2.0 -m v0.2.0
-   git push origin v0.2.0
+   git tag -s v1.1.0 -m v1.1.0
+   git push origin v1.1.0
    ```
 
 The publish workflow checks the tag against `Cargo.toml`, pushes the image
-tags (`0.2.0`, `0.2`, `latest`; from 1.0 on also the bare major, like `1`)
-and creates the GitHub release with notes grouped by label. Edit the
-release afterwards to add upgrade steps for a breaking change.
+tags (`1.1.0`, `1.1`, `1`, `latest`) and creates the GitHub release with
+notes grouped by label. Edit the release afterwards to add upgrade steps
+for a breaking change.
 
-For a release candidate, tag `v0.2.0-rc.1` with `Cargo.toml` at
-`0.2.0-rc.1`. That publishes only `:0.2.0-rc.1` and marks the release as a
+For a release candidate, tag `v1.1.0-rc.1` with `Cargo.toml` at
+`1.1.0-rc.1`. That publishes only `:1.1.0-rc.1` and marks the release as a
 pre-release, so nobody on `:latest` gets it.
 
 Every push to master also publishes `:edge`, and `:sha-<commit>` for that
