@@ -5,3 +5,4 @@ blobs/
 /data
 /styx.toml
 __pycache__/
+/docs/book

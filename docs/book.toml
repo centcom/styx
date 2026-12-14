@@ -1,0 +1,19 @@
+[book]
+title = "Styx"
+description = "A Rust drop-in replacement for Robust.Cdn"
+authors = ["JerryImMouse"]
+language = "en"
+src = "src"
+
+[output.html]
+site-url = "/styx/"
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/centcom/styx"
+edit-url-template = "https://github.com/centcom/styx/edit/master/docs/{path}"
+
+[output.html.search]
+enable = true
+
+[output.html.print]
+enable = true

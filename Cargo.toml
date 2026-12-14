@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 description = "Drop-in Rust replacement for Robust.Cdn (Space Station 14 content CDN and server build manifest)"
 license = "MIT"
+repository = "https://github.com/centcom/styx"
+homepage = "https://centcom.github.io/styx/"
 
 [profile.release]
 lto = "fat"
