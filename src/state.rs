@@ -40,6 +40,7 @@ pub struct App {
     pub retired:
         std::sync::Mutex<Vec<(crate::blob::Hash, crate::blob::Variant, std::time::Instant)>>,
     pub shutdown: CancellationToken,
+    pub jwks: crate::oidc::JwksCache,
     publishing: std::sync::Mutex<HashSet<(String, String)>>,
 }
 
@@ -105,6 +106,7 @@ impl App {
             bg_trigger: Notify::new(),
             retired: Default::default(),
             shutdown: CancellationToken::new(),
+            jwks: Default::default(),
             publishing: Default::default(),
         }))
     }

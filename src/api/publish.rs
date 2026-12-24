@@ -9,7 +9,7 @@ use serde::Deserialize;
 use tokio::io::AsyncWriteExt;
 
 use super::{
-    auth,
+    auth::{self, Publisher, Stage},
     error::{ApiResult, AppError},
 };
 use crate::{
@@ -52,6 +52,20 @@ fn lock(app: &AppState, fork: &str, version: &str) -> ApiResult<PublishGuard> {
         .ok_or_else(|| AppError::conflict("Version is already being published"))
 }
 
+fn log_published(fork: &str, version: &str, publisher: &Publisher) {
+    let c = publisher.claims();
+    tracing::info!(
+        fork,
+        version,
+        run_id = c.map(|c| c.run_id.as_str()),
+        run_attempt = c.map(|c| c.run_attempt.as_str()),
+        actor = c.and_then(|c| c.actor.as_deref()),
+        sha = c.and_then(|c| c.sha.as_deref()),
+        event_name = c.map(|c| c.event_name.as_str()),
+        "publish succeeded"
+    );
+}
+
 fn published(app: &AppState, fork: &str, ready: bool) {
     if ready {
         let (app, fork) = (app.clone(), fork.to_owned());
@@ -75,16 +89,18 @@ pub async fn one_shot(
     headers: HeaderMap,
     body: Bytes,
 ) -> ApiResult {
-    let fc = auth::bearer(&app.cfg, &fork, &headers)?.clone();
+    let (fc, publisher) = auth::publisher(&app, &fork, &headers, Stage::Fresh).await?;
+    let fc = fc.clone();
     require_base_url(&app)?;
     let req: OneShot = parse(&body)?;
     if req.archive.trim().is_empty() {
         return Err(AppError::bad_request("Archive is empty"));
     }
+    auth::check_version(&fork, &fc, &publisher, &req.meta.version)?;
     let guard = lock(&app, &fork, &req.meta.version)?;
     check_new_version(&app, &fork, &req.meta.version).await?;
     // a dropped request must not stop halfway and leave files behind
-    tokio::spawn(one_shot_publish(app, fork, fc, req, guard)).await?
+    tokio::spawn(one_shot_publish(app, fork, fc, req, guard, publisher)).await?
 }
 
 async fn one_shot_publish(
@@ -93,6 +109,7 @@ async fn one_shot_publish(
     fc: ForkConfig,
     req: OneShot,
     guard: PublishGuard,
+    publisher: Publisher,
 ) -> ApiResult {
     let version = req.meta.version.clone();
     tracing::info!(fork, version, "starting one-shot publish");
@@ -133,7 +150,8 @@ async fn one_shot_publish(
             return Err(e.into());
         }
     };
-    let ready = match publish::finalize(&app, &fork, &req.meta, files, false).await {
+    let record = publisher.record();
+    let ready = match publish::finalize(&app, &fork, &req.meta, files, false, &record).await {
         Ok(r) => r,
         Err(e) => {
             publish::remove_dir(dir).await?;
@@ -142,7 +160,7 @@ async fn one_shot_publish(
     };
     drop(guard);
     published(&app, &fork, ready);
-    tracing::info!(fork, version, "publish succeeded");
+    log_published(&fork, &version, &publisher);
     Ok(no_content())
 }
 
@@ -152,9 +170,10 @@ pub async fn start(
     headers: HeaderMap,
     body: Bytes,
 ) -> ApiResult {
-    auth::bearer(&app.cfg, &fork, &headers)?;
+    let (fc, publisher) = auth::publisher(&app, &fork, &headers, Stage::Fresh).await?;
     require_base_url(&app)?;
     let meta: VersionMeta = parse(&body)?;
+    auth::check_version(&fork, fc, &publisher, &meta.version)?;
     let _guard = lock(&app, &fork, &meta.version)?;
     check_new_version(&app, &fork, &meta.version).await?;
 
@@ -176,10 +195,12 @@ pub async fn start(
         publish::abort(&app, &fork, &meta.version).await?;
     }
 
+    let claims = publisher.claims();
     sqlx::query(
         "INSERT INTO publish_in_progress (fork_id, version, start_time, engine_version, source_url, \
-         source_commit_id, source_branch_name, engine_source_url, engine_source_commit_id, engine_source_branch_name) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         source_commit_id, source_branch_name, engine_source_url, engine_source_commit_id, engine_source_branch_name, \
+         oidc_run_id, oidc_run_attempt, oidc_claims) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(fork_id)
     .bind(&meta.version)
@@ -191,6 +212,9 @@ pub async fn start(
     .bind(&meta.engine_source_url)
     .bind(&meta.engine_source_commit_id)
     .bind(&meta.engine_source_branch_name)
+    .bind(claims.map(|c| &c.run_id))
+    .bind(claims.map(|c| &c.run_attempt))
+    .bind(claims.map(|_| publisher.record()))
     .execute(&app.db)
     .await?;
     tokio::fs::create_dir_all(app.version_dir(&fork, &meta.version)).await?;
@@ -198,11 +222,15 @@ pub async fn start(
     Ok(no_content())
 }
 
-async fn in_progress_meta(app: &AppState, fork: &str, version: &str) -> ApiResult<VersionMeta> {
-    let row: Option<(String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>)> =
+async fn in_progress_meta(
+    app: &AppState,
+    fork: &str,
+    version: &str,
+) -> ApiResult<(VersionMeta, Option<String>)> {
+    let row: Option<(String, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>, Option<String>)> =
         sqlx::query_as(
             "SELECT p.version, p.engine_version, p.source_url, p.source_commit_id, p.source_branch_name, \
-             p.engine_source_url, p.engine_source_commit_id, p.engine_source_branch_name \
+             p.engine_source_url, p.engine_source_commit_id, p.engine_source_branch_name, p.oidc_claims \
              FROM publish_in_progress p JOIN fork f ON f.id = p.fork_id WHERE f.name = ? AND p.version = ?",
         )
         .bind(fork)
@@ -210,7 +238,7 @@ async fn in_progress_meta(app: &AppState, fork: &str, version: &str) -> ApiResul
         .fetch_optional(&app.db)
         .await?;
     let r = row.ok_or_else(|| AppError::not_found("Unknown in-progress version"))?;
-    Ok(VersionMeta {
+    let meta = VersionMeta {
         version: r.0,
         engine_version: r.1.unwrap_or_default(),
         source_url: r.2,
@@ -219,7 +247,8 @@ async fn in_progress_meta(app: &AppState, fork: &str, version: &str) -> ApiResul
         engine_source_url: r.5,
         engine_source_commit_id: r.6,
         engine_source_branch_name: r.7,
-    })
+    };
+    Ok((meta, r.8))
 }
 
 pub async fn file(
@@ -228,7 +257,11 @@ pub async fn file(
     headers: HeaderMap,
     body: Body,
 ) -> ApiResult {
-    auth::bearer(&app.cfg, &fork, &headers)?;
+    let stage = headers
+        .get("robust-cdn-publish-version")
+        .and_then(|v| v.to_str().ok())
+        .map_or(Stage::Fresh, Stage::InProgress);
+    auth::publisher(&app, &fork, &headers, stage).await?;
     let header = |n: &str| {
         headers
             .get(n)
@@ -292,11 +325,23 @@ pub async fn finish(
     headers: HeaderMap,
     body: Bytes,
 ) -> ApiResult {
-    let fc = auth::bearer(&app.cfg, &fork, &headers)?.clone();
-    let req: Finish = parse(&body)?;
+    let req = serde_json::from_slice::<Finish>(&body).ok();
+    let stage = req
+        .as_ref()
+        .map_or(Stage::Fresh, |r| Stage::InProgress(&r.version));
+    let (fc, publisher) = auth::publisher(&app, &fork, &headers, stage).await?;
+    let fc = fc.clone();
+    let req: Finish = match req {
+        Some(r) => r,
+        None => parse(&body)?,
+    };
     let guard = lock(&app, &fork, &req.version)?;
-    let meta = in_progress_meta(&app, &fork, &req.version).await?;
-    tokio::spawn(finish_publish(app, fork, fc, meta, guard)).await?
+    let (meta, started_by) = in_progress_meta(&app, &fork, &req.version).await?;
+    let record = started_by.unwrap_or_else(|| Publisher::Token.record());
+    tokio::spawn(finish_publish(
+        app, fork, fc, meta, guard, publisher, record,
+    ))
+    .await?
 }
 
 async fn finish_publish(
@@ -305,6 +350,8 @@ async fn finish_publish(
     fc: ForkConfig,
     meta: VersionMeta,
     guard: PublishGuard,
+    publisher: Publisher,
+    record: String,
 ) -> ApiResult {
     tracing::info!(fork, version = meta.version, "finishing multi publish");
     let dir = app.version_dir(&fork, &meta.version);
@@ -326,10 +373,10 @@ async fn finish_publish(
             "Publish failed: no client zip was provided",
         ));
     }
-    let ready = publish::finalize(&app, &fork, &meta, files, true).await?;
+    let ready = publish::finalize(&app, &fork, &meta, files, true, &record).await?;
     drop(guard);
     published(&app, &fork, ready);
-    tracing::info!(fork, version = meta.version, "publish succeeded");
+    log_published(&fork, &meta.version, &publisher);
     Ok(no_content())
 }
 
@@ -338,7 +385,7 @@ pub async fn control_update(
     Path(fork): Path<String>,
     headers: HeaderMap,
 ) -> ApiResult {
-    auth::bearer(&app.cfg, &fork, &headers)?;
+    auth::publisher(&app, &fork, &headers, Stage::Fresh).await?;
     app.trigger_ingest(&fork);
     Ok(StatusCode::ACCEPTED.into_response())
 }

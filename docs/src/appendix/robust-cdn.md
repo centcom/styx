@@ -13,6 +13,7 @@ Styx speaks the same protocol, so clients can't tell the two apart. Inside, it's
 - Full downloads of the latest versions are served from precompressed stream packs. See [How downloads are served](../operating/downloads.md#stream-packs).
 - The fork manifest is kept in memory and served with an `ETag` and gzip or brotli.
 - Build files support range requests.
+- Publishing can be authorized with GitHub Actions OIDC tokens, pinned to a repository, workflow and branch, so no publish secret has to be stored. See [Forks](../configuration/forks.md#github-actions-oidc).
 
 ## Bugs fixed
 

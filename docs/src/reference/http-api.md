@@ -25,7 +25,7 @@ Used by game servers and watchdogs. Private forks need basic auth with one of th
 
 ## Publishing
 
-Need `Authorization: Bearer <update_token>`. See [Publishing builds](../operating/publishing.md).
+Need `Authorization: Bearer <token>` with the fork's `update_token` or a GitHub Actions OIDC token. See [Publishing builds](../operating/publishing.md).
 
 | Route | |
 |---|---|
@@ -35,7 +35,7 @@ Need `Authorization: Bearer <update_token>`. See [Publishing builds](../operatin
 | `POST /fork/{fork}/publish` | One-shot publish of a zip of artifacts from `archive`, a URL. |
 | `POST /fork/{fork}/control/update` | Ingests versions found on disk. Answers `202` at once. |
 
-Successful publish requests answer `204`. A version that already exists, or that another request is publishing right now, is a `409`; a missing or wrong token a `401`.
+Successful publish requests answer `204`. A version that already exists, or that another request is publishing right now, is a `409`; a missing or wrong token a `401`, with the reason in the body. A version that isn't the commit SHA with `require_version_is_sha` is a `403`, and `503` means styx couldn't get GitHub's signing keys to check an OIDC token.
 
 ## Service
 

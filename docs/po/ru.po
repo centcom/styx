@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Styx\n"
-"POT-Creation-Date: 2026-12-14T18:05:20+05:00\n"
+"POT-Creation-Date: 2026-12-25T01:31:20+05:00\n"
 "PO-Revision-Date: 2026-12-14T16:00:00+05:00\n"
 "Last-Translator: JerryImMouse\n"
 "Language-Team: none\n"
@@ -748,13 +748,187 @@ msgstr "Публикация"
 
 #: src/configuration/forks.md:15
 msgid ""
-"`update_token` is what your CI sends as `Authorization: Bearer <token>` to "
-"publish. A fork without one, or with an empty one, accepts no publishes."
+"A build from styx ends up running on your game servers, so whoever can "
+"publish to a fork can run code there. CI proves it may publish with "
+"`Authorization: Bearer <token>`, where the token is one of:"
 msgstr ""
-"`update_token` ваш CI отправляет как `Authorization: Bearer <token>` при "
-"публикации. Форк без токена или с пустым токеном публикации не принимает."
+"Сборка из styx в итоге запускается на ваших игровых серверах, так что тот, "
+"кто может публиковать в форк, может выполнить там свой код. CI подтверждает "
+"право на публикацию заголовком `Authorization: Bearer <token>`, и токен "
+"бывает двух видов:"
 
 #: src/configuration/forks.md:17
+msgid ""
+"a GitHub Actions OIDC token, with `github_oidc` set. This is the way to go "
+"when your builds come from GitHub Actions."
+msgstr ""
+"OIDC-токен GitHub Actions, если задан `github_oidc`. Если сборки собираются "
+"в GitHub Actions, используйте его."
+
+#: src/configuration/forks.md:18
+msgid "`update_token`, a fixed secret shared with your CI."
+msgstr "`update_token`, постоянный секрет, который знает ваш CI."
+
+#: src/configuration/forks.md:20
+msgid ""
+"A fork with neither accepts no publishes. With both, either one works, which "
+"is how a fork moves over to OIDC."
+msgstr ""
+"Форк, у которого нет ни того, ни другого, публикации не принимает. Если "
+"заданы оба, подходит любой: так форк и переводят на OIDC."
+
+#: src/configuration/forks.md:22
+msgid "GitHub Actions OIDC"
+msgstr "GitHub Actions OIDC"
+
+#: src/configuration/forks.md:24
+msgid ""
+"The publish job asks GitHub for a token that lives for a few minutes, is "
+"signed by GitHub and is made out to this fork. Styx checks the signature "
+"against GitHub's public keys and the claims against `github_oidc`. Nothing "
+"secret is stored anywhere, so there is nothing to leak or to rotate."
+msgstr ""
+"Job публикации получает у GitHub токен, который живёт несколько минут, "
+"подписан GitHub и выписан на этот форк. Styx проверяет подпись по открытым "
+"ключам GitHub, а поля токена (claims) по `github_oidc`. Секреты нигде не "
+"хранятся, так что утекать и ротировать нечему."
+
+#: src/configuration/forks.md:26
+msgid ""
+"```toml\n"
+"base_url = \"https://cdn.example.com/\"\n"
+"\n"
+"[forks.wizards.github_oidc]\n"
+"repository_id = 74\n"
+"repository_owner_id = 9\n"
+"workflow = \".github/workflows/publish.yml\"\n"
+"refs = [\"refs/heads/master\"]\n"
+"environment = \"publish\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"base_url = \"https://cdn.example.com/\"\n"
+"\n"
+"[forks.wizards.github_oidc]\n"
+"repository_id = 74\n"
+"repository_owner_id = 9\n"
+"workflow = \".github/workflows/publish.yml\"\n"
+"refs = [\"refs/heads/master\"]\n"
+"environment = \"publish\"\n"
+"```"
+
+#: src/configuration/forks.md:37
+msgid ""
+"`repository_id` and `repository_owner_id` are the repository and its owner, "
+"by id: `gh api repos/OWNER/REPO --jq '.id, .owner.id'`. Not by name, because "
+"a name can change hands: a repository that was renamed or deleted, or an "
+"account someone registered under the old name, has a different id."
+msgstr ""
+"`repository_id` и `repository_owner_id` задают репозиторий и его владельца "
+"по id: `gh api repos/OWNER/REPO --jq '.id, .owner.id'`. Не по имени, потому "
+"что имя может достаться другому: если репозиторий переименовали или удалили, "
+"под старым именем можно завести новый репозиторий или аккаунт, но id у него "
+"будет другой."
+
+#: src/configuration/forks.md:38
+msgid ""
+"`workflow` is the only workflow file that may publish. Without it any "
+"workflow running on the branch could, including a `pull_request_target` one, "
+"which runs on the base branch for pull requests from anyone."
+msgstr ""
+"`workflow` — единственный файл workflow, которому можно публиковать. Без "
+"него публиковать мог бы любой workflow на этой ветке, в том числе "
+"`pull_request_target`, который запускается на базовой ветке для pull "
+"request'ов от кого угодно."
+
+#: src/configuration/forks.md:39
+msgid ""
+"`refs` are the branches it may publish from, as `refs/heads/<name>`. Tags "
+"aren't accepted."
+msgstr ""
+"`refs` — ветки, с которых можно публиковать, в виде `refs/heads/<name>`. "
+"Теги не принимаются."
+
+#: src/configuration/forks.md:40
+msgid ""
+"`environment`, optional: the job has to run in this [environment](https://"
+"docs.github.com/en/actions/deployment/targeting-different-environments/using-"
+"environments-for-deployment). Its protection rules in GitHub, like required "
+"reviewers or allowed branches, then apply to publishing too. GitHub has no "
+"environments for private repositories on the free plan; leave the key out "
+"there."
+msgstr ""
+"`environment`, необязательно: job должен работать в этом [окружении](https://"
+"docs.github.com/en/actions/deployment/targeting-different-environments/using-"
+"environments-for-deployment). Тогда его правила защиты в GitHub, например "
+"обязательные ревьюеры или разрешённые ветки, действуют и на публикацию. У "
+"приватных репозиториев на бесплатном плане окружений нет, там этот ключ не "
+"задавайте."
+
+#: src/configuration/forks.md:41
+msgid ""
+"`events`, optional, `[\"push\", \"workflow_dispatch\", \"schedule\"]` by "
+"default: the `event_name`s allowed to publish. Events like "
+"`pull_request_target`, `workflow_run` and `issue_comment` run on your branch "
+"too, but anyone can set them off, so they publish only when listed here."
+msgstr ""
+"`events`, необязательно, по умолчанию `[\"push\", \"workflow_dispatch\", "
+"\"schedule\"]`: значения `event_name`, с которыми можно публиковать. События "
+"вроде `pull_request_target`, `workflow_run` и `issue_comment` тоже "
+"запускаются на вашей ветке, но вызвать их может кто угодно, поэтому "
+"публиковать с ними можно, только если они перечислены здесь."
+
+#: src/configuration/forks.md:42
+msgid ""
+"`require_version_is_sha`, optional, `false` by default: the version has to "
+"be the commit SHA the run builds. A token that leaks then can't publish "
+"anything but the version its run publishes anyway."
+msgstr ""
+"`require_version_is_sha`, необязательно, по умолчанию `false`: версия должна "
+"совпадать с SHA коммита, который собирает запуск. Тогда утёкший токен не "
+"опубликует ничего, кроме версии, которую его запуск и так публикует."
+
+#: src/configuration/forks.md:43
+msgid ""
+"`audience`, optional: what the token has to be made out to. By default "
+"`<base_url>fork/<name>`, so a token for one fork, or for another styx, "
+"doesn't work here."
+msgstr ""
+"`audience`, необязательно: на кого должен быть выписан токен. По умолчанию "
+"`<base_url>fork/<name>`, так что токен для другого форка или другого styx "
+"здесь не подойдёт."
+
+#: src/configuration/forks.md:45
+msgid ""
+"[Publishing builds](../operating/publishing.md#from-github-actions-with-"
+"oidc) shows the workflow step that gets the token."
+msgstr ""
+"Шаг workflow, который получает токен, описан в разделе [Публикация сборок]"
+"(../operating/publishing.md#из-github-actions-через-oidc)."
+
+#: src/configuration/forks.md:47
+msgid ""
+"To move a fork over, add `github_oidc` next to its `update_token`, change "
+"the workflow, and once a publish has gone through with OIDC (its log line "
+"has a `run_id`), remove `update_token` here and the secret in GitHub."
+msgstr ""
+"Чтобы перевести форк, добавьте `github_oidc` рядом с его `update_token` и "
+"поменяйте workflow. Когда публикация через OIDC пройдёт (в её строке лога "
+"есть `run_id`), удалите `update_token` здесь и секрет в GitHub."
+
+#: src/configuration/forks.md:49
+msgid "Update token"
+msgstr "`update_token`"
+
+#: src/configuration/forks.md:51
+msgid ""
+"`update_token` is a secret your CI sends as it is. A fork with an empty one "
+"accepts no publishes with it."
+msgstr ""
+"`update_token` — секрет, который CI отправляет как есть. Если он пустой, "
+"публикации по нему не принимаются."
+
+#: src/configuration/forks.md:53
 msgid ""
 "Styx tells the client zip from the server zips by name. `client_zip_name` is "
 "the client's name without `.zip` (`SS14.Client` by default), and "
@@ -767,16 +941,16 @@ msgstr ""
 "задаёт префикс серверных zip (`SS14.Server_`), за которым идёт платформа: "
 "`SS14.Server_linux-x64.zip`. Остальные файлы в сборку не входят."
 
-#: src/configuration/forks.md:19
+#: src/configuration/forks.md:55
 msgid "[Publishing builds](../operating/publishing.md) has the details."
 msgstr ""
 "Подробности есть в разделе [Публикация сборок](../operating/publishing.md)."
 
-#: src/configuration/forks.md:21
+#: src/configuration/forks.md:57
 msgid "Private forks"
 msgstr "Приватные форки"
 
-#: src/configuration/forks.md:23
+#: src/configuration/forks.md:59
 msgid ""
 "```toml\n"
 "[forks.secret]\n"
@@ -792,7 +966,7 @@ msgstr ""
 "private_users = { alice = \"a-password\", ci = \"another-password\" }\n"
 "```"
 
-#: src/configuration/forks.md:30
+#: src/configuration/forks.md:66
 msgid ""
 "The manifest, the build files and the builds page of a private fork ask for "
 "HTTP basic auth with one of `private_users`. Client content isn't protected, "
@@ -804,11 +978,11 @@ msgstr ""
 "Robust.Cdn: лаунчер скачивает его по версии, а имена версий берутся из "
 "защищённого манифеста."
 
-#: src/configuration/forks.md:32
+#: src/configuration/forks.md:68
 msgid "Notifying watchdogs"
 msgstr "Уведомление вочдогов"
 
-#: src/configuration/forks.md:34
+#: src/configuration/forks.md:70
 msgid ""
 "Styx can tell watchdogs that a new build is out, so they update without "
 "waiting for their next check:"
@@ -816,7 +990,7 @@ msgstr ""
 "Styx может сообщить вочдогам о новой сборке, чтобы они обновились, не "
 "дожидаясь следующей проверки:"
 
-#: src/configuration/forks.md:36
+#: src/configuration/forks.md:72
 msgid ""
 "```toml\n"
 "[[forks.wizards.notify_watchdogs]]\n"
@@ -832,7 +1006,7 @@ msgstr ""
 "api_token = \"the-instance-api-token\"\n"
 "```"
 
-#: src/configuration/forks.md:43
+#: src/configuration/forks.md:79
 msgid ""
 "Once a new version is ready to download, styx sends `POST <watchdog_url>/"
 "instances/<instance>/update` with basic auth `instance:api_token`, which is "
@@ -846,11 +1020,11 @@ msgstr ""
 "и 10 секунд, после чего пишется в лог и учитывается в "
 "`styx_watchdog_notify_total`."
 
-#: src/configuration/forks.md:45 src/operating/cleanup.md:3
+#: src/configuration/forks.md:81 src/operating/cleanup.md:3
 msgid "Old builds"
 msgstr "Старые сборки"
 
-#: src/configuration/forks.md:47
+#: src/configuration/forks.md:83
 msgid ""
 "`prune_builds_days` and `prune_keep_latest` say how long builds stay; "
 "`prune_content` also removes old client content. See [Pruning and cleanup]"
@@ -860,11 +1034,11 @@ msgstr ""
 "`prune_content` удаляет ещё и старый клиентский контент. См. [Очистка "
 "старого](../operating/cleanup.md)."
 
-#: src/configuration/forks.md:49
+#: src/configuration/forks.md:85
 msgid "The builds page"
 msgstr "Страница сборок"
 
-#: src/configuration/forks.md:51
+#: src/configuration/forks.md:87
 msgid ""
 "`/fork/<name>` is an HTML page with the latest builds and their server "
 "downloads. `display_name` is its title, and `builds_page_link` with "
@@ -992,14 +1166,15 @@ msgstr ""
 #: src/operating/publishing.md:3
 msgid ""
 "Styx accepts builds the same ways Robust.Cdn does, so the publish step of "
-"your CI doesn't change. Every publish request needs the fork's "
-"`update_token` as `Authorization: Bearer <token>`, and `base_url` has to be "
-"set."
+"your CI doesn't change. Every publish request needs `Authorization: Bearer "
+"<token>` with the fork's `update_token` or a GitHub Actions OIDC token (see "
+"[Forks](../configuration/forks.md#publishing)), and `base_url` has to be set."
 msgstr ""
 "Styx принимает сборки теми же способами, что и Robust.Cdn, так что шаг "
 "публикации в вашем CI не меняется. Каждому запросу публикации нужен "
-"`update_token` форка в виде `Authorization: Bearer <token>`, и должен быть "
-"задан `base_url`."
+"`Authorization: Bearer <token>` с `update_token` форка или OIDC-токеном "
+"GitHub Actions (см. [Форки](../configuration/forks.md#публикация)), и должен "
+"быть задан `base_url`."
 
 #: src/operating/publishing.md:5
 msgid "Uploading the files"
@@ -1089,10 +1264,137 @@ msgstr ""
 "(2048) МиБ."
 
 #: src/operating/publishing.md:29
+msgid "From GitHub Actions with OIDC"
+msgstr "Из GitHub Actions через OIDC"
+
+#: src/operating/publishing.md:31
+msgid ""
+"For a fork with `github_oidc`, the publish job gets its token from GitHub "
+"right before publishing. The job needs the `id-token: write` permission; "
+"setting `permissions` replaces the defaults, so list what the job already "
+"uses too:"
+msgstr ""
+"Для форка с `github_oidc` job публикации получает токен у GitHub прямо перед "
+"публикацией. Job нужно право `id-token: write`. Блок `permissions` заменяет "
+"права по умолчанию, поэтому перечислите и те, которыми job уже пользуется:"
+
+#: src/operating/publishing.md:34
+msgid "permissions"
+msgstr "permissions"
+
+#: src/operating/publishing.md:35
+msgid "contents"
+msgstr "contents"
+
+#: src/operating/publishing.md:35
+msgid "read"
+msgstr "read"
+
+#: src/operating/publishing.md:36
+msgid "id-token"
+msgstr "id-token"
+
+#: src/operating/publishing.md:36
+msgid "write"
+msgstr "write"
+
+#: src/operating/publishing.md:39
+msgid ""
+"Then add a step right before the publish step and hand its output to the "
+"publish script instead of the secret:"
+msgstr ""
+"Затем добавьте шаг прямо перед шагом публикации и передайте его вывод "
+"скрипту публикации вместо секрета:"
+
+#: src/operating/publishing.md:42
+msgid "name"
+msgstr "name"
+
+#: src/operating/publishing.md:42
+msgid "Get a styx token"
+msgstr "Get a styx token"
+
+#: src/operating/publishing.md:43
+msgid "id"
+msgstr "id"
+
+#: src/operating/publishing.md:43 src/appendix/benchmarks.md:5
+msgid "styx"
+msgstr "styx"
+
+#: src/operating/publishing.md:44
+msgid "env"
+msgstr "env"
+
+#: src/operating/publishing.md:45
+msgid "AUDIENCE"
+msgstr "AUDIENCE"
+
+#: src/operating/publishing.md:45
+msgid "https://cdn.example.com/fork/wizards"
+msgstr "https://cdn.example.com/fork/wizards"
+
+#: src/operating/publishing.md:46
+msgid "run"
+msgstr "run"
+
+#: src/operating/publishing.md:58
+msgid ""
+"`AUDIENCE` is the fork's `audience`, by default `<base_url>fork/<fork>`. The "
+"token goes only to the step that uses it, not to every step after it."
+msgstr ""
+"`AUDIENCE` — это `audience` форка, по умолчанию `<base_url>fork/<fork>`. "
+"Токен попадает только в тот шаг, который его использует, а не во все "
+"последующие."
+
+#: src/operating/publishing.md:60
+msgid ""
+"A GitHub token lives for about five minutes, which a publish with big files "
+"can outlast. `publish/file` and `publish/finish` still take the token once "
+"it has expired, but only from the run that started the publish (the same "
+"`run_id` and `run_attempt`) and only within "
+"`publish.in_progress_timeout_minutes`. A token from any other run is refused "
+"for a publish it didn't start, even a fresh one, and so is the "
+"`update_token`. The other way round, a publish started with the "
+"`update_token` goes on with the `update_token` only, so the recorded "
+"publisher is the one that sent every file."
+msgstr ""
+"Токен GitHub живёт около пяти минут, а публикация с большими файлами может "
+"идти дольше. `publish/file` и `publish/finish` принимают токен и после того, "
+"как он истёк, но только от запуска, который начал публикацию (те же `run_id` "
+"и `run_attempt`), и только в пределах `publish.in_progress_timeout_minutes`. "
+"Токен другого запуска для публикации, которую начал не он, не подойдёт, даже "
+"свежий. `update_token` тоже не подойдёт. И наоборот, публикацию, начатую с "
+"`update_token`, можно продолжить только им, так что записанный автор "
+"публикации — тот, кто прислал все файлы."
+
+#: src/operating/publishing.md:62
+msgid ""
+"Every publish records who made it: the run, commit, branch, workflow and "
+"actor for OIDC, or just that it was the update token. It's in the log line "
+"`publish succeeded` and in the database, in `fork_version.publisher`."
+msgstr ""
+"Каждая публикация записывает, кто её сделал: для OIDC запуск, коммит, ветку, "
+"workflow и автора, для `update_token` только то, что публиковали им. Это "
+"видно в строке лога `publish succeeded` и в базе, в `fork_version.publisher`."
+
+#: src/operating/publishing.md:64
+msgid ""
+"When styx turns a token down, the answer says which claim didn't match, for "
+"example `OIDC: ref refs/heads/dev is not allowed`, and it shows up in "
+"`styx_publish_auth_failures_total`. A `503` means styx couldn't get GitHub's "
+"signing keys, not that the token was wrong."
+msgstr ""
+"Если styx отклоняет токен, в ответе сказано, какое поле не совпало, например "
+"`OIDC: ref refs/heads/dev is not allowed`, и отказ учитывается в "
+"`styx_publish_auth_failures_total`. `503` означает, что styx не смог "
+"получить ключи подписи GitHub, а не что токен неверный."
+
+#: src/operating/publishing.md:66
 msgid "One-shot publish"
 msgstr "Публикация одним запросом"
 
-#: src/operating/publishing.md:31
+#: src/operating/publishing.md:68
 msgid ""
 "`POST /fork/<fork>/publish` with the same JSON plus `\"archive\": \"<url>\"` "
 "makes styx download a zip of the build artifacts from that URL, for example "
@@ -1102,11 +1404,11 @@ msgstr ""
 "заставляет styx скачать по этому URL zip с артефактами сборки, например "
 "артефакт GitHub Actions, и опубликовать его содержимое."
 
-#: src/operating/publishing.md:33
+#: src/operating/publishing.md:70
 msgid "What happens on finish"
 msgstr "Что происходит при завершении"
 
-#: src/operating/publishing.md:35
+#: src/operating/publishing.md:72
 msgid ""
 "Styx checks that there's a client zip, adds a `build.json` to each server "
 "zip with the download URLs and hashes of this version, records the SHA-256 "
@@ -1119,11 +1421,11 @@ msgstr ""
 "zip и принимает клиентский zip в контент. Версия появляется в манифесте "
 "форка, когда её контент принят; с быстрым приёмом это около секунды."
 
-#: src/operating/publishing.md:37
+#: src/operating/publishing.md:74
 msgid "Ingesting from disk"
 msgstr "Приём с диска"
 
-#: src/operating/publishing.md:39
+#: src/operating/publishing.md:76
 msgid ""
 "Client content can also be put in place by hand, the way Robust.Cdn's "
 "`control/update` works: create `storage.builds/<fork>/<version>/` with the "
@@ -1139,7 +1441,7 @@ msgstr ""
 "командной строки, но только при остановленном сервере: работающий сервер не "
 "заметит сделанных им изменений."
 
-#: src/operating/publishing.md:41
+#: src/operating/publishing.md:78
 msgid ""
 "This makes the version's content downloadable for launchers. It doesn't add "
 "a build to the fork manifest: only a publish does that."
@@ -1147,11 +1449,11 @@ msgstr ""
 "Так контент версии становится доступен лаунчерам. Сборку в манифест форка "
 "это не добавляет: это делает только публикация."
 
-#: src/operating/publishing.md:43
+#: src/operating/publishing.md:80
 msgid "Testing a publish"
 msgstr "Проверка публикации"
 
-#: src/operating/publishing.md:45
+#: src/operating/publishing.md:82
 msgid ""
 "`scripts/publish.py` publishes to any Robust.Cdn or styx and can check the "
 "result. It needs Python 3 with `requests` and `zstandard`; `uv run scripts/"
@@ -1161,7 +1463,7 @@ msgstr ""
 "результат. Ему нужен Python 3 с `requests` и `zstandard`; `uv run scripts/"
 "publish.py` поставит их сам."
 
-#: src/operating/publishing.md:53
+#: src/operating/publishing.md:90
 msgid ""
 "`--fake` generates a tiny client and server, `--verify` waits for the "
 "version to show up, then downloads everything back in every mode and checks "
@@ -1628,19 +1930,37 @@ msgstr ""
 
 #: src/monitoring/metrics.md:46
 msgid ""
+"`styx_publish_auth_failures_total{fork, reason}`: publish requests turned "
+"down. `reason` is `header` or `token` for a missing or wrong token, `mixed` "
+"for a publish continued with another kind of token than it was started with, "
+"`jwks` when GitHub's keys couldn't be fetched, `version` for "
+"`require_version_is_sha`, and for an OIDC token the check that failed: "
+"`alg`, `key`, `signature`, `claims`, `iss`, `aud`, `exp`, `nbf`, "
+"`repository`, `ref`, `workflow`, `environment`, `event` or `run`"
+msgstr ""
+"`styx_publish_auth_failures_total{fork, reason}`: отклонённые запросы "
+"публикации. `reason` равен `header` или `token`, если токена нет или он "
+"неверный, `mixed`, если публикацию продолжают не тем видом токена, которым "
+"её начали, `jwks`, когда не удалось получить ключи GitHub, `version` для "
+"`require_version_is_sha`, а для OIDC-токена это проверка, которая не прошла: "
+"`alg`, `key`, `signature`, `claims`, `iss`, `aud`, `exp`, `nbf`, "
+"`repository`, `ref`, `workflow`, `environment`, `event` или `run`"
+
+#: src/monitoring/metrics.md:47
+msgid ""
 "`styx_watchdog_notify_total{result}`, where `result` is `ok` or `failed`"
 msgstr ""
 "`styx_watchdog_notify_total{result}`, где `result` равен `ok` или `failed`"
 
-#: src/monitoring/metrics.md:48
+#: src/monitoring/metrics.md:49
 msgid "And `styx_build_info{version}`, always 1."
 msgstr "И `styx_build_info{version}`, всегда 1."
 
-#: src/monitoring/metrics.md:50
+#: src/monitoring/metrics.md:51
 msgid "Grafana"
 msgstr "Grafana"
 
-#: src/monitoring/metrics.md:52
+#: src/monitoring/metrics.md:53
 msgid ""
 "`grafana/dashboards/styx.json` is a dashboard for all of this: builds per "
 "fork, the blob store and its cache, requests and latency by route, download "
@@ -1654,7 +1974,7 @@ msgstr ""
 "Loki. Compose-файл подключает его вместе с источниками данных Prometheus и "
 "Loki."
 
-#: src/monitoring/metrics.md:54
+#: src/monitoring/metrics.md:55
 msgid ""
 "To use it with your own Grafana, import the JSON and pick your Prometheus "
 "and Loki data sources."
@@ -1853,11 +2173,12 @@ msgstr "Страница сборок."
 
 #: src/reference/http-api.md:28
 msgid ""
-"Need `Authorization: Bearer <update_token>`. See [Publishing builds](../"
-"operating/publishing.md)."
+"Need `Authorization: Bearer <token>` with the fork's `update_token` or a "
+"GitHub Actions OIDC token. See [Publishing builds](../operating/"
+"publishing.md)."
 msgstr ""
-"Нужен `Authorization: Bearer <update_token>`. См. [Публикация сборок](../"
-"operating/publishing.md)."
+"Нужен `Authorization: Bearer <token>` с `update_token` форка или OIDC-"
+"токеном GitHub Actions. См. [Публикация сборок](../operating/publishing.md)."
 
 #: src/reference/http-api.md:32
 msgid "`POST /fork/{fork}/publish/start`"
@@ -1911,11 +2232,16 @@ msgstr "Принимает найденные на диске версии. Ср
 msgid ""
 "Successful publish requests answer `204`. A version that already exists, or "
 "that another request is publishing right now, is a `409`; a missing or wrong "
-"token a `401`."
+"token a `401`, with the reason in the body. A version that isn't the commit "
+"SHA with `require_version_is_sha` is a `403`, and `503` means styx couldn't "
+"get GitHub's signing keys to check an OIDC token."
 msgstr ""
 "Успешные запросы публикации отвечают `204`. На уже существующую версию или "
 "на ту, которую прямо сейчас публикует другой запрос, придёт `409`, на "
-"отсутствующий или неверный токен `401`."
+"отсутствующий или неверный токен `401` с причиной в теле ответа. Если при "
+"`require_version_is_sha` версия не совпадает с SHA коммита, придёт `403`, а "
+"`503` значит, что styx не смог получить ключи подписи GitHub, чтобы "
+"проверить OIDC-токен."
 
 #: src/reference/http-api.md:40
 msgid "Service"
@@ -1970,21 +2296,24 @@ msgstr "Верхний уровень"
 #: src/reference/config.md:7 src/reference/config.md:15
 #: src/reference/config.md:24 src/reference/config.md:51
 #: src/reference/config.md:58 src/reference/config.md:71
-#: src/reference/config.md:79
+#: src/reference/config.md:81 src/reference/config.md:89
+#: src/reference/config.md:109
 msgid "Key"
 msgstr "Ключ"
 
 #: src/reference/config.md:7 src/reference/config.md:15
 #: src/reference/config.md:24 src/reference/config.md:51
 #: src/reference/config.md:58 src/reference/config.md:71
-#: src/reference/config.md:79
+#: src/reference/config.md:81 src/reference/config.md:89
+#: src/reference/config.md:109
 msgid "Default"
 msgstr "По умолчанию"
 
 #: src/reference/config.md:7 src/reference/config.md:15
 #: src/reference/config.md:24 src/reference/config.md:51
 #: src/reference/config.md:58 src/reference/config.md:71
-#: src/reference/config.md:79
+#: src/reference/config.md:81 src/reference/config.md:89
+#: src/reference/config.md:109
 msgid "Meaning"
 msgstr "Значение"
 
@@ -2006,8 +2335,9 @@ msgstr "`base_url`"
 
 #: src/reference/config.md:10 src/reference/config.md:11
 #: src/reference/config.md:26 src/reference/config.md:74
-#: src/reference/config.md:75 src/reference/config.md:81
-#: src/reference/config.md:90 src/reference/config.md:91
+#: src/reference/config.md:75 src/reference/config.md:91
+#: src/reference/config.md:100 src/reference/config.md:101
+#: src/reference/config.md:103 src/reference/config.md:115
 msgid "none"
 msgstr "нет"
 
@@ -2207,7 +2537,8 @@ msgid "`stream_compress`"
 msgstr "`stream_compress`"
 
 #: src/reference/config.md:37 src/reference/config.md:45
-#: src/reference/config.md:84 src/reference/config.md:88
+#: src/reference/config.md:94 src/reference/config.md:98
+#: src/reference/config.md:117
 msgid "`false`"
 msgstr "`false`"
 
@@ -2319,7 +2650,7 @@ msgstr "`[publish]`"
 msgid "`in_progress_timeout_minutes`"
 msgstr "`in_progress_timeout_minutes`"
 
-#: src/reference/config.md:53
+#: src/reference/config.md:53 src/reference/config.md:85
 msgid "`60`"
 msgstr "`60`"
 
@@ -2360,7 +2691,7 @@ msgid "`overrides`"
 msgstr "`overrides`"
 
 #: src/reference/config.md:61 src/reference/config.md:67
-#: src/reference/config.md:85
+#: src/reference/config.md:95
 msgid "`{}`"
 msgstr "`{}`"
 
@@ -2445,131 +2776,263 @@ msgid "Bearer token a scrape has to send."
 msgstr "Bearer-токен, который должен передать сборщик метрик."
 
 #: src/reference/config.md:77
+msgid "`[github_oidc]`"
+msgstr "`[github_oidc]`"
+
+#: src/reference/config.md:79
+msgid ""
+"Where GitHub Actions OIDC tokens come from. The defaults are github.com; "
+"change them only for GitHub Enterprise Server."
+msgstr ""
+"Откуда берутся OIDC-токены GitHub Actions. Значения по умолчанию подходят "
+"для github.com, менять их нужно только для GitHub Enterprise Server."
+
+#: src/reference/config.md:83
+msgid "`issuer`"
+msgstr "`issuer`"
+
+#: src/reference/config.md:83
+msgid "`\"https://token.actions.githubusercontent.com\"`"
+msgstr "`\"https://token.actions.githubusercontent.com\"`"
+
+#: src/reference/config.md:83
+msgid "The `iss` a token has to have."
+msgstr "Какой `iss` должен быть у токена."
+
+#: src/reference/config.md:84
+msgid "`jwks_url`"
+msgstr "`jwks_url`"
+
+#: src/reference/config.md:84
+msgid "`\"https://token.actions.githubusercontent.com/.well-known/jwks\"`"
+msgstr "`\"https://token.actions.githubusercontent.com/.well-known/jwks\"`"
+
+#: src/reference/config.md:84
+msgid "GitHub's signing keys. Has to be `https`."
+msgstr "Ключи подписи GitHub. Только `https`."
+
+#: src/reference/config.md:85
+msgid "`leeway_secs`"
+msgstr "`leeway_secs`"
+
+#: src/reference/config.md:85
+msgid "Clock difference allowed for `exp`, `iat` and `nbf`, at most 600."
+msgstr "Допустимое расхождение часов для `exp`, `iat` и `nbf`, не больше 600."
+
+#: src/reference/config.md:87
 msgid "`[forks.<name>]`"
 msgstr "`[forks.<name>]`"
 
-#: src/reference/config.md:81
+#: src/reference/config.md:91
 msgid "`update_token`"
 msgstr "`update_token`"
 
-#: src/reference/config.md:81
+#: src/reference/config.md:91
 msgid "Bearer token for publishing. Without one the fork accepts no publishes."
 msgstr "Bearer-токен для публикации. Без него форк не принимает публикации."
 
-#: src/reference/config.md:82
+#: src/reference/config.md:92
 msgid "`client_zip_name`"
 msgstr "`client_zip_name`"
 
-#: src/reference/config.md:82
+#: src/reference/config.md:92
 msgid "`\"SS14.Client\"`"
 msgstr "`\"SS14.Client\"`"
 
-#: src/reference/config.md:82
+#: src/reference/config.md:92
 msgid "Name of the client zip, without `.zip`."
 msgstr "Имя клиентского zip без `.zip`."
 
-#: src/reference/config.md:83
+#: src/reference/config.md:93
 msgid "`server_zip_name`"
 msgstr "`server_zip_name`"
 
-#: src/reference/config.md:83
+#: src/reference/config.md:93
 msgid "`\"SS14.Server_\"`"
 msgstr "`\"SS14.Server_\"`"
 
-#: src/reference/config.md:83
+#: src/reference/config.md:93
 msgid "Prefix of the server zips, followed by the platform."
 msgstr "Префикс серверных zip, за которым идёт платформа."
 
-#: src/reference/config.md:84
+#: src/reference/config.md:94
 msgid "`private`"
 msgstr "`private`"
 
-#: src/reference/config.md:84
+#: src/reference/config.md:94
 msgid "Require basic auth for the manifest, build files and builds page."
 msgstr "Требовать basic auth для манифеста, файлов сборок и страницы сборок."
 
-#: src/reference/config.md:85
+#: src/reference/config.md:95
 msgid "`private_users`"
 msgstr "`private_users`"
 
-#: src/reference/config.md:85
+#: src/reference/config.md:95
 msgid "Table of user = password for a private fork."
 msgstr "Таблица пользователь = пароль для приватного форка."
 
-#: src/reference/config.md:86
+#: src/reference/config.md:96
 msgid "`prune_builds_days`"
 msgstr "`prune_builds_days`"
 
-#: src/reference/config.md:86
+#: src/reference/config.md:96
 msgid "`90`"
 msgstr "`90`"
 
-#: src/reference/config.md:86
+#: src/reference/config.md:96
 msgid "Builds older than this are deleted. 0 keeps everything."
 msgstr "Сборки старше этого удаляются. 0 хранит всё."
 
-#: src/reference/config.md:87
+#: src/reference/config.md:97
 msgid "`prune_keep_latest`"
 msgstr "`prune_keep_latest`"
 
-#: src/reference/config.md:87
+#: src/reference/config.md:97
 msgid "`1`"
 msgstr "`1`"
 
-#: src/reference/config.md:87
+#: src/reference/config.md:97
 msgid "Newest builds kept regardless of age."
 msgstr "Сколько последних сборок хранится независимо от возраста."
 
-#: src/reference/config.md:88
+#: src/reference/config.md:98
 msgid "`prune_content`"
 msgstr "`prune_content`"
 
-#: src/reference/config.md:88
+#: src/reference/config.md:98
 msgid "Also delete old client content."
 msgstr "Удалять и старый клиентский контент."
 
-#: src/reference/config.md:89
+#: src/reference/config.md:99
 msgid "`display_name`"
 msgstr "`display_name`"
 
-#: src/reference/config.md:89
+#: src/reference/config.md:99
 msgid "the fork's name"
 msgstr "имя форка"
 
-#: src/reference/config.md:89
+#: src/reference/config.md:99
 msgid "Title of the builds page."
 msgstr "Заголовок страницы сборок."
 
-#: src/reference/config.md:90
+#: src/reference/config.md:100
 msgid "`builds_page_link`"
 msgstr "`builds_page_link`"
 
-#: src/reference/config.md:90
+#: src/reference/config.md:100
 msgid "Link shown on the builds page."
 msgstr "Ссылка на странице сборок."
 
-#: src/reference/config.md:91
+#: src/reference/config.md:101
 msgid "`builds_page_link_text`"
 msgstr "`builds_page_link_text`"
 
-#: src/reference/config.md:91
+#: src/reference/config.md:101
 msgid "Text of that link."
 msgstr "Текст этой ссылки."
 
-#: src/reference/config.md:92
+#: src/reference/config.md:102
 msgid "`notify_watchdogs`"
 msgstr "`notify_watchdogs`"
 
-#: src/reference/config.md:92
+#: src/reference/config.md:102
 msgid "`[]`"
 msgstr "`[]`"
 
-#: src/reference/config.md:92
+#: src/reference/config.md:102
 msgid ""
 "Watchdogs to notify of new builds: `watchdog_url`, `instance`, `api_token`."
 msgstr ""
 "Вочдоги, которым сообщать о новых сборках: `watchdog_url`, `instance`, "
 "`api_token`."
+
+#: src/reference/config.md:103
+msgid "`github_oidc`"
+msgstr "`github_oidc`"
+
+#: src/reference/config.md:103
+msgid "Publishing with GitHub Actions OIDC tokens, see below."
+msgstr "Публикация с OIDC-токенами GitHub Actions, см. ниже."
+
+#: src/reference/config.md:105
+msgid "`[forks.<name>.github_oidc]`"
+msgstr "`[forks.<name>.github_oidc]`"
+
+#: src/reference/config.md:107
+msgid "See [Forks](../configuration/forks.md#github-actions-oidc)."
+msgstr "См. [Форки](../configuration/forks.md#github-actions-oidc)."
+
+#: src/reference/config.md:111
+msgid "`repository_id`"
+msgstr "`repository_id`"
+
+#: src/reference/config.md:111
+msgid "Id of the repository allowed to publish."
+msgstr "Id репозитория, которому можно публиковать."
+
+#: src/reference/config.md:112
+msgid "`repository_owner_id`"
+msgstr "`repository_owner_id`"
+
+#: src/reference/config.md:112
+msgid "Id of its owner."
+msgstr "Id его владельца."
+
+#: src/reference/config.md:113
+msgid "`workflow`"
+msgstr "`workflow`"
+
+#: src/reference/config.md:113
+msgid "The workflow file allowed to publish, `.github/workflows/<file>`."
+msgstr "Файл workflow, которому можно публиковать, `.github/workflows/<file>`."
+
+#: src/reference/config.md:114
+msgid "`refs`"
+msgstr "`refs`"
+
+#: src/reference/config.md:114
+msgid "Branches allowed to publish, `refs/heads/<name>`."
+msgstr "Ветки, с которых можно публиковать, `refs/heads/<name>`."
+
+#: src/reference/config.md:115
+msgid "`environment`"
+msgstr "`environment`"
+
+#: src/reference/config.md:115
+msgid "Environment the job has to run in."
+msgstr "Окружение, в котором должен работать job."
+
+#: src/reference/config.md:116
+msgid "`events`"
+msgstr "`events`"
+
+#: src/reference/config.md:116
+msgid "`[\"push\", \"workflow_dispatch\", \"schedule\"]`"
+msgstr "`[\"push\", \"workflow_dispatch\", \"schedule\"]`"
+
+#: src/reference/config.md:116
+msgid "`event_name`s allowed to publish."
+msgstr "Значения `event_name`, с которыми можно публиковать."
+
+#: src/reference/config.md:117
+msgid "`require_version_is_sha`"
+msgstr "`require_version_is_sha`"
+
+#: src/reference/config.md:117
+msgid "The version has to be the commit SHA of the run."
+msgstr "Версия должна совпадать с SHA коммита запуска."
+
+#: src/reference/config.md:118
+msgid "`audience`"
+msgstr "`audience`"
+
+#: src/reference/config.md:118
+msgid "`\"<base_url>fork/<name>\"`"
+msgstr "`\"<base_url>fork/<name>\"`"
+
+#: src/reference/config.md:118
+msgid "What the token has to be made out to."
+msgstr "На кого должен быть выписан токен."
 
 #: src/appendix/robust-cdn.md:3
 msgid ""
@@ -2646,11 +3109,21 @@ msgstr ""
 msgid "Build files support range requests."
 msgstr "Файлы сборок поддерживают range-запросы."
 
-#: src/appendix/robust-cdn.md:17
+#: src/appendix/robust-cdn.md:16
+msgid ""
+"Publishing can be authorized with GitHub Actions OIDC tokens, pinned to a "
+"repository, workflow and branch, so no publish secret has to be stored. See "
+"[Forks](../configuration/forks.md#github-actions-oidc)."
+msgstr ""
+"Публикацию можно подтверждать OIDC-токенами GitHub Actions, привязанными к "
+"репозиторию, workflow и ветке, так что хранить секрет для публикации не "
+"нужно. См. [Форки](../configuration/forks.md#github-actions-oidc)."
+
+#: src/appendix/robust-cdn.md:18
 msgid "Bugs fixed"
 msgstr "Исправленные баги"
 
-#: src/appendix/robust-cdn.md:19
+#: src/appendix/robust-cdn.md:20
 msgid ""
 "Version and file names were checked with a regex that wasn't anchored, so "
 "`../x` passed, which allowed path traversal through `publish/file`."
@@ -2659,11 +3132,11 @@ msgstr ""
 "`../x` проходило, и через `publish/file` можно было выйти за пределы "
 "каталога."
 
-#: src/appendix/robust-cdn.md:20
+#: src/appendix/robust-cdn.md:21
 msgid "A fork without an `UpdateToken` accepted `Bearer ` with an empty token."
 msgstr "Форк без `UpdateToken` принимал `Bearer ` с пустым токеном."
 
-#: src/appendix/robust-cdn.md:21
+#: src/appendix/robust-cdn.md:22
 msgid ""
 "Ingest looked up versions without their fork, so a version name used in two "
 "forks was only ever ingested in one of them."
@@ -2671,7 +3144,7 @@ msgstr ""
 "Приём искал версии без учёта форка, поэтому одинаковое имя версии в двух "
 "форках принималось только в одном из них."
 
-#: src/appendix/robust-cdn.md:22
+#: src/appendix/robust-cdn.md:23
 msgid ""
 "Pruning deleted every build older than N days, the latest one included. Styx "
 "keeps `prune_keep_latest` builds."
@@ -2679,7 +3152,7 @@ msgstr ""
 "Очистка удаляла все сборки старше N дней, включая последнюю. Styx оставляет "
 "`prune_keep_latest` сборок."
 
-#: src/appendix/robust-cdn.md:23
+#: src/appendix/robust-cdn.md:24
 msgid ""
 "Client content was never deleted. Styx has `prune_content` and `styx gc` for "
 "that."
@@ -2687,7 +3160,7 @@ msgstr ""
 "Клиентский контент никогда не удалялся. В styx для этого есть "
 "`prune_content` и `styx gc`."
 
-#: src/appendix/robust-cdn.md:24
+#: src/appendix/robust-cdn.md:25
 msgid ""
 "An interrupted `publish/file` left a partial file behind, and every retry "
 "got a `409`."
@@ -2695,11 +3168,11 @@ msgstr ""
 "Прерванный `publish/file` оставлял недописанный файл, и каждая повторная "
 "попытка получала `409`."
 
-#: src/appendix/robust-cdn.md:25
+#: src/appendix/robust-cdn.md:26
 msgid "One broken zip stopped the ingest of all versions after it."
 msgstr "Один битый zip останавливал приём всех версий после него."
 
-#: src/appendix/robust-cdn.md:26
+#: src/appendix/robust-cdn.md:27
 msgid ""
 "`GET .../manifest` answered with a `500` under concurrent requests: "
 "Robust.Cdn's `GetManifest` opens a transaction it never closes, and the "
@@ -2709,11 +3182,11 @@ msgstr ""
 "Robust.Cdn открывает транзакцию и не закрывает её, и соединение возвращается "
 "в пул грязным."
 
-#: src/appendix/robust-cdn.md:28
+#: src/appendix/robust-cdn.md:29
 msgid "Not carried over"
 msgstr "Что не перенесено"
 
-#: src/appendix/robust-cdn.md:30
+#: src/appendix/robust-cdn.md:31
 msgid ""
 "Configuration from environment variables in the C# image's format "
 "(`Manifest__Forks__...`). Styx has its own `STYX_*` variables."
@@ -2721,7 +3194,7 @@ msgstr ""
 "Конфигурация из переменных окружения в формате образа C# "
 "(`Manifest__Forks__...`). У styx свои переменные `STYX_*`."
 
-#: src/appendix/robust-cdn.md:31
+#: src/appendix/robust-cdn.md:32
 msgid "Windows. Styx is built and tested on Linux."
 msgstr "Windows. Styx собирается и тестируется на Linux."
 
@@ -2738,10 +3211,6 @@ msgstr ""
 #: src/appendix/benchmarks.md:5
 msgid "Robust.Cdn"
 msgstr "Robust.Cdn"
-
-#: src/appendix/benchmarks.md:5
-msgid "styx"
-msgstr "styx"
 
 #: src/appendix/benchmarks.md:7
 msgid "publish → version available"
@@ -2840,3 +3309,10 @@ msgstr "Как воспроизвести"
 #: src/appendix/benchmarks.md:20
 msgid "SS14.Client.zip"
 msgstr "SS14.Client.zip"
+
+#~ msgid ""
+#~ "`events`, optional: the `event_name`s allowed to publish, for example "
+#~ "`[\"push\", \"workflow_dispatch\", \"schedule\"]`."
+#~ msgstr ""
+#~ "`events`, необязательно: значения `event_name`, с которыми можно "
+#~ "публиковать, например `[\"push\", \"workflow_dispatch\", \"schedule\"]`."

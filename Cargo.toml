@@ -57,6 +57,7 @@ sha2 = "0.11"
 hex = "0.4"
 base64 = "0.22"
 subtle = "2"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 http-body-util = "0.1"
 
 moka = { version = "0.12", features = ["sync", "future"] }
@@ -71,6 +72,7 @@ rustix = { version = "1", features = ["fs"] }
 
 [dev-dependencies]
 criterion = { version = "0.7", features = ["async_tokio"] }
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs", "use_pem"] }
 
 
 [[bench]]

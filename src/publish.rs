@@ -202,6 +202,7 @@ pub async fn finalize(
     meta: &VersionMeta,
     files: Vec<(Kind, PathBuf)>,
     in_progress: bool,
+    publisher: &str,
 ) -> anyhow::Result<bool> {
     let base = app.cfg.base_url.clone().unwrap_or_default();
     let (fork_s, meta_c, pool) = (fork.to_owned(), meta.clone(), app.pool.clone());
@@ -213,8 +214,8 @@ pub async fn finalize(
     let fork_id = crate::db::fork_id(&app.db, fork).await?;
     let mut tx = app.db.begin().await?;
     let vid: i64 = sqlx::query_scalar(
-        "INSERT INTO fork_version (fork_id, name, published_time, client_file_name, client_sha256, engine_version) \
-         VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
+        "INSERT INTO fork_version (fork_id, name, published_time, client_file_name, client_sha256, engine_version, publisher) \
+         VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
     )
     .bind(fork_id)
     .bind(&meta.version)
@@ -222,6 +223,7 @@ pub async fn finalize(
     .bind(&p.client_name)
     .bind(&p.client_sha[..])
     .bind(&meta.engine_version)
+    .bind(publisher)
     .fetch_one(&mut *tx)
     .await?;
     for (rid, name, sha, size) in &p.servers {
