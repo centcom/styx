@@ -56,6 +56,14 @@ prune_keep_latest = 1
 # private = true
 # private_users = { user = "password" }
 
+# publish from github actions without a stored secret, see the book
+# [forks.wizards.github_oidc]
+# repository_id = 74          # gh api repos/OWNER/REPO --jq '.id, .owner.id'
+# repository_owner_id = 9
+# workflow = ".github/workflows/publish.yml"
+# refs = ["refs/heads/master"]
+# environment = "publish"
+
 # [[forks.wizards.notify_watchdogs]]
 # watchdog_url = "http://watchdog:5000/"
 # instance = "main"

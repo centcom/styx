@@ -1,6 +1,6 @@
 # Publishing builds
 
-Styx accepts builds the same ways Robust.Cdn does, so the publish step of your CI doesn't change. Every publish request needs the fork's `update_token` as `Authorization: Bearer <token>`, and `base_url` has to be set.
+Styx accepts builds the same ways Robust.Cdn does, so the publish step of your CI doesn't change. Every publish request needs `Authorization: Bearer <token>` with the fork's `update_token` or a GitHub Actions OIDC token (see [Forks](../configuration/forks.md#publishing)), and `base_url` has to be set.
 
 ## Uploading the files
 
@@ -25,6 +25,43 @@ This is what the standard SS14 publish workflow does:
 3. `POST /fork/<fork>/publish/finish` with `{"version": "1.2.3"}`.
 
 A publish that isn't finished within `publish.in_progress_timeout_minutes` (60) is deleted. A single file can be up to `publish.max_file_size_mb` (2048) MiB.
+
+## From GitHub Actions with OIDC
+
+For a fork with `github_oidc`, the publish job gets its token from GitHub right before publishing. The job needs the `id-token: write` permission; setting `permissions` replaces the defaults, so list what the job already uses too:
+
+```yaml
+permissions:
+  contents: read
+  id-token: write
+```
+
+Then add a step right before the publish step and hand its output to the publish script instead of the secret:
+
+```yaml
+- name: Get a styx token
+  id: styx
+  env:
+    AUDIENCE: https://cdn.example.com/fork/wizards
+  run: |
+    t=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+      "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$(jq -rn --arg a "$AUDIENCE" '$a|@uri')" | jq -er .value)
+    echo "::add-mask::$t"
+    echo "token=$t" >> "$GITHUB_OUTPUT"
+
+- name: Publish version
+  run: Tools/publish_multi_request.py
+  env:
+    PUBLISH_TOKEN: ${{ steps.styx.outputs.token }}
+```
+
+`AUDIENCE` is the fork's `audience`, by default `<base_url>fork/<fork>`. The token goes only to the step that uses it, not to every step after it.
+
+A GitHub token lives for about five minutes, which a publish with big files can outlast. `publish/file` and `publish/finish` still take the token once it has expired, but only from the run that started the publish (the same `run_id` and `run_attempt`) and only within `publish.in_progress_timeout_minutes`. A token from any other run is refused for a publish it didn't start, even a fresh one, and so is the `update_token`. The other way round, a publish started with the `update_token` goes on with the `update_token` only, so the recorded publisher is the one that sent every file.
+
+Every publish records who made it: the run, commit, branch, workflow and actor for OIDC, or just that it was the update token. It's in the log line `publish succeeded` and in the database, in `fork_version.publisher`.
+
+When styx turns a token down, the answer says which claim didn't match, for example `OIDC: ref refs/heads/dev is not allowed`, and it shows up in `styx_publish_auth_failures_total`. A `503` means styx couldn't get GitHub's signing keys, not that the token was wrong.
 
 ## One-shot publish
 

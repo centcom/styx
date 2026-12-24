@@ -25,6 +25,8 @@ pub struct Config {
     pub publish: PublishConfig,
     pub logging: LoggingConfig,
     pub metrics: MetricsConfig,
+    #[serde(skip_serializing_if = "GithubOidcConfig::is_default")]
+    pub github_oidc: GithubOidcConfig,
     pub forks: BTreeMap<String, ForkConfig>,
 }
 
@@ -39,6 +41,7 @@ impl Default for Config {
             publish: PublishConfig::default(),
             logging: LoggingConfig::default(),
             metrics: MetricsConfig::default(),
+            github_oidc: GithubOidcConfig::default(),
             forks: BTreeMap::new(),
         }
     }
@@ -154,6 +157,8 @@ pub struct ForkConfig {
     pub builds_page_link: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub builds_page_link_text: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub github_oidc: Option<ForkOidcConfig>,
 }
 
 impl Default for ForkConfig {
@@ -171,7 +176,106 @@ impl Default for ForkConfig {
             display_name: None,
             builds_page_link: None,
             builds_page_link_text: None,
+            github_oidc: None,
         }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForkOidcConfig {
+    pub repository_id: u64,
+    pub repository_owner_id: u64,
+    pub workflow: String,
+    pub refs: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub environment: Option<String>,
+    #[serde(default = "default_events")]
+    pub events: Vec<String>,
+    #[serde(default)]
+    pub require_version_is_sha: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audience: Option<String>,
+}
+
+impl ForkOidcConfig {
+    fn validate(&self, has_base_url: bool) -> anyhow::Result<()> {
+        if self.repository_id == 0 || self.repository_owner_id == 0 {
+            anyhow::bail!("repository_id and repository_owner_id must be set");
+        }
+        if self
+            .workflow
+            .strip_prefix(".github/workflows/")
+            .is_none_or(str::is_empty)
+        {
+            anyhow::bail!("workflow must be a path like .github/workflows/publish.yml");
+        }
+        if self.refs.is_empty() {
+            anyhow::bail!("refs must list at least one branch");
+        }
+        for r in &self.refs {
+            if r.strip_prefix("refs/heads/").is_none_or(str::is_empty) {
+                anyhow::bail!("refs must be branches like refs/heads/master, got {r:?}");
+            }
+        }
+        if self.environment.as_ref().is_some_and(String::is_empty) {
+            anyhow::bail!("environment must not be empty");
+        }
+        if self.events.is_empty() || self.events.iter().any(String::is_empty) {
+            anyhow::bail!("events must not be empty");
+        }
+        match &self.audience {
+            Some(a) if a.is_empty() => anyhow::bail!("audience must not be empty"),
+            None if !has_base_url => anyhow::bail!("audience or base_url must be set"),
+            _ => Ok(()),
+        }
+    }
+}
+
+// pull_request_target, workflow_run and issue_comment run on the branch too,
+// but anyone can set them off, so they have to be allowed by name
+fn default_events() -> Vec<String> {
+    ["push", "workflow_dispatch", "schedule"]
+        .map(String::from)
+        .to_vec()
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields, default)]
+pub struct GithubOidcConfig {
+    pub issuer: String,
+    pub jwks_url: Url,
+    pub leeway_secs: u64,
+}
+
+impl Default for GithubOidcConfig {
+    fn default() -> Self {
+        Self {
+            issuer: "https://token.actions.githubusercontent.com".into(),
+            jwks_url: Url::parse("https://token.actions.githubusercontent.com/.well-known/jwks")
+                .unwrap(),
+            leeway_secs: 60,
+        }
+    }
+}
+
+impl GithubOidcConfig {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+// plain http only for local test servers
+fn trusted_url(u: &Url) -> bool {
+    match u.scheme() {
+        "https" => true,
+        "http" => match u.host() {
+            Some(url::Host::Domain(d)) => d == "localhost",
+            Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
+            Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
+            None => false,
+        },
+        _ => false,
     }
 }
 
@@ -299,6 +403,24 @@ impl Config {
             .is_some_and(|pb| !pb.starts_with('/') || pb.ends_with('/'))
         {
             anyhow::bail!("path_base must start with '/' and not end with '/'");
+        }
+        if self.forks.values().any(|f| f.github_oidc.is_some()) {
+            let g = &self.github_oidc;
+            if !trusted_url(&g.jwks_url) {
+                anyhow::bail!("github_oidc.jwks_url must be https");
+            }
+            if g.issuer.is_empty() {
+                anyhow::bail!("github_oidc.issuer must not be empty");
+            }
+            if g.leeway_secs > 600 {
+                anyhow::bail!("github_oidc.leeway_secs can't be over 600");
+            }
+        }
+        for (name, fc) in &self.forks {
+            if let Some(o) = &fc.github_oidc {
+                o.validate(self.base_url.is_some())
+                    .map_err(|e| anyhow::anyhow!("forks.{name}.github_oidc: {e}"))?;
+            }
         }
         Ok(())
     }

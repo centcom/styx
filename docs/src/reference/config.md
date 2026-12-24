@@ -74,6 +74,16 @@ Keys without a default are required. Every key can also be set from the environm
 | `bind` | none | Separate listener for `/metrics`. |
 | `token` | none | Bearer token a scrape has to send. |
 
+## `[github_oidc]`
+
+Where GitHub Actions OIDC tokens come from. The defaults are github.com; change them only for GitHub Enterprise Server.
+
+| Key | Default | Meaning |
+|---|---|---|
+| `issuer` | `"https://token.actions.githubusercontent.com"` | The `iss` a token has to have. |
+| `jwks_url` | `"https://token.actions.githubusercontent.com/.well-known/jwks"` | GitHub's signing keys. Has to be `https`. |
+| `leeway_secs` | `60` | Clock difference allowed for `exp`, `iat` and `nbf`, at most 600. |
+
 ## `[forks.<name>]`
 
 | Key | Default | Meaning |
@@ -90,3 +100,19 @@ Keys without a default are required. Every key can also be set from the environm
 | `builds_page_link` | none | Link shown on the builds page. |
 | `builds_page_link_text` | none | Text of that link. |
 | `notify_watchdogs` | `[]` | Watchdogs to notify of new builds: `watchdog_url`, `instance`, `api_token`. |
+| `github_oidc` | none | Publishing with GitHub Actions OIDC tokens, see below. |
+
+## `[forks.<name>.github_oidc]`
+
+See [Forks](../configuration/forks.md#github-actions-oidc).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `repository_id` | | Id of the repository allowed to publish. |
+| `repository_owner_id` | | Id of its owner. |
+| `workflow` | | The workflow file allowed to publish, `.github/workflows/<file>`. |
+| `refs` | | Branches allowed to publish, `refs/heads/<name>`. |
+| `environment` | none | Environment the job has to run in. |
+| `events` | `["push", "workflow_dispatch", "schedule"]` | `event_name`s allowed to publish. |
+| `require_version_is_sha` | `false` | The version has to be the commit SHA of the run. |
+| `audience` | `"<base_url>fork/<name>"` | What the token has to be made out to. |

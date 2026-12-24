@@ -43,6 +43,7 @@ Ingest and background work:
 Publishing and watchdogs:
 
 - `styx_publish_total{fork, kind}`, where `kind` is `multi` or `oneshot`
+- `styx_publish_auth_failures_total{fork, reason}`: publish requests turned down. `reason` is `header` or `token` for a missing or wrong token, `mixed` for a publish continued with another kind of token than it was started with, `jwks` when GitHub's keys couldn't be fetched, `version` for `require_version_is_sha`, and for an OIDC token the check that failed: `alg`, `key`, `signature`, `claims`, `iss`, `aud`, `exp`, `nbf`, `repository`, `ref`, `workflow`, `environment`, `event` or `run`
 - `styx_watchdog_notify_total{result}`, where `result` is `ok` or `failed`
 
 And `styx_build_info{version}`, always 1.
